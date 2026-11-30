@@ -233,6 +233,7 @@ body.cf-open{overflow:hidden}
 }
 </style>
 {% block head %}{% endblock %}
+{% include "sleekweb/_favicon.html" %}
 </head>
 <body style="--c:{{ theme }}">
 <button class="btn sm burger" type="button" onclick="document.querySelector('.side').classList.toggle('open')">{% icon "menu" 16 %} Menu</button>

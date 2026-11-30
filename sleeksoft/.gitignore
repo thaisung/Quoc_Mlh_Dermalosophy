@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 venv/
 VPS_LOCAL_NOTE.txt
+*.sql
+*.dump

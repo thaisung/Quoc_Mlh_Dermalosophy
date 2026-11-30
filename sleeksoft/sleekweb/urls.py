@@ -1,5 +1,7 @@
 from django.contrib.sitemaps.views import sitemap
+from django.templatetags.static import static
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from .robots import robots_txt
 from .sitemaps import ArticleSitemap, ProductSitemap, StaticViewSitemap
@@ -16,6 +18,7 @@ sitemaps_dict = {
 urlpatterns = [
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps_dict}, name='sitemap'),
     path('robots.txt', robots_txt),
+    path('favicon.ico', RedirectView.as_view(url=static('dermalosophy/favicon/favicon.ico'), permanent=True)),
 
     # ===== Website Dermalosophy =====
     path('', dm_home, name='dm_home'),

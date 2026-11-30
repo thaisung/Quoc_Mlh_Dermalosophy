@@ -4,7 +4,7 @@ from django.conf import settings
 from django.shortcuts import render
 from django.utils import timezone
 
-OPEN_PATHS = ('/static/', '/upload/', '/robots.txt')
+OPEN_PATHS = ('/static/', '/upload/', '/robots.txt', '/favicon.ico')
 
 
 def _end_date():
