@@ -7,13 +7,13 @@ Requires=dermalosophy.socket
 After=network.target postgresql.service
 
 [Service]
-User=sleekproject
+User=www-data
 Group=www-data
-WorkingDirectory=/home/sleekproject/dermalosophy/sleeksoft
+WorkingDirectory=/home/sleekproject_dermalosophy/sleeksoft
 # Không kế thừa biến môi trường của dự án khác: chỉ dùng .env trong WorkingDirectory
 Environment=DJANGO_SETTINGS_MODULE=dermalosophy.settings
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/home/sleekproject/dermalosophy/venv/bin/gunicorn \
+ExecStart=/home/sleekproject_dermalosophy/venv/bin/gunicorn \
     --name dermalosophy \
     --workers 3 \
     --timeout 120 \

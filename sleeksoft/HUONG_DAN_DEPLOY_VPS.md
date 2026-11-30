@@ -1,6 +1,3 @@
-VPS : 45.251.115.154
-      3z8f2cTEUuA9
-
 # Hướng dẫn deploy Dermalosophy lên VPS
 
 Tình huống: VPS **đã chạy sẵn 1 dự án Django khác**. Dự án Dermalosophy chạy **song song, tách riêng hoàn toàn** (thư mục, venv, database, gunicorn, nginx riêng) và dùng **2 tên miền**.
@@ -10,10 +7,32 @@ Quy ước trong file này (thay bằng giá trị thật của bạn):
 | Ký hiệu | Ý nghĩa | Ví dụ |
 |---|---|---|
 | `IP-VPS` | Địa chỉ IP của VPS | `103.x.x.x` |
-| `sleekproject` | User Linux đang dùng trên VPS | (user hiện tại của bạn) |
+| `root` | Tài khoản đăng nhập VPS (website chạy bằng user `www-data`, giống dự án cũ) | |
 | `dermalosophy.vn` | **Tên miền chính**, website hiển thị ở đây | |
 | `dermalosophy.com.vn` | **Tên miền phụ**, tự chuyển 301 về `https://dermalosophy.vn` | |
-| Thư mục dự án | `/home/sleekproject/dermalosophy/sleeksoft` | (chứa `manage.py`) |
+| Thư mục repo (clone từ GitHub) | `/home/sleekproject_dermalosophy` | |
+| Thư mục mã nguồn (có `manage.py`) | `/home/sleekproject_dermalosophy/sleeksoft` | |
+
+Cấu trúc trên VPS: dự án mới nằm **ngang hàng** với các dự án đang có trong `/home`. Thư mục này chính là repo GitHub (giống thư mục `Sample_Quoc_Mlh` trên máy bạn):
+
+```
+/home
+├── backup
+├── backup_upload_2026-03-26
+├── sleekproject                  ← dự án cũ (KHÔNG đụng tới)
+├── sleekproject1                 ← (KHÔNG đụng tới)
+└── sleekproject_dermalosophy     ← repo Dermalosophy (git clone)
+    ├── .git/
+    ├── venv/                     ← môi trường Python riêng (tạo ở mục 4, không vào Git)
+    └── sleeksoft/                ← mã nguồn
+        ├── manage.py
+        ├── dermalosophy/  sleekweb/  deploy/  requirements.txt ...
+        ├── .env                  ← chỉ có trên VPS (không vào Git)
+        ├── upload/               ← ảnh tải lên (không vào Git)
+        └── staticfiles/          ← file tĩnh (tạo ở mục 7)
+```
+
+**Quy trình làm việc:** sửa code ở máy tính → `git push` lên GitHub → trên VPS `git pull` (mục 12). Không sửa code trực tiếp trên VPS, tránh xung đột khi pull.
 
 > **Vì sao tên miền phụ chuyển về tên miền chính?** Nếu 2 tên miền cùng hiển thị một nội dung, Google coi là trùng lặp và chia nhỏ điểm SEO. Chuyển hướng 301 dồn toàn bộ về 1 địa chỉ. Nếu bạn vẫn muốn cả 2 cùng hiển thị, xem mục 13.
 
@@ -43,7 +62,7 @@ Cả 4 phải ra đúng `IP-VPS` trước khi làm bước HTTPS (mục 10).
 
 ## 2. Xem dự án Django đang chạy (KHÔNG sửa gì của nó)
 
-Đăng nhập VPS: `ssh sleekproject@IP-VPS`, rồi xem dự án cũ đang dùng những tên gì để tránh trùng:
+Đăng nhập VPS: `ssh root@IP-VPS`, rồi xem dự án cũ đang dùng những tên gì để tránh trùng:
 
 ```bash
 ls /etc/nginx/sites-enabled/                              # file nginx của dự án cũ
@@ -58,8 +77,8 @@ Dự án Dermalosophy dùng các tên dưới đây. **Không được trùng** 
 
 | Thành phần | Dermalosophy |
 |---|---|
-| Thư mục | `/home/sleekproject/dermalosophy/` |
-| Virtualenv | `/home/sleekproject/dermalosophy/venv` |
+| Thư mục | `/home/sleekproject_dermalosophy/` (dự án cũ: `/home/sleekproject/`) |
+| Virtualenv | `/home/sleekproject_dermalosophy/venv` |
 | Database / user DB | `dermalosophy` / `dermalosophy_user` |
 | Service gunicorn | `dermalosophy.service`, `dermalosophy.socket` |
 | Socket | `/run/dermalosophy.sock` |
@@ -70,33 +89,24 @@ Nếu `python3 --version` thấp hơn 3.10, cài thêm Python 3.11 (Ubuntu): `su
 
 ---
 
-## 3. Đưa code lên VPS
-
-**Cách A: dùng Git** (nếu code đã đẩy lên GitHub/GitLab):
+## 3. Đưa code lên VPS (git clone)
 
 ```bash
-cd /home/sleekproject
-git clone <dia-chi-repo> dermalosophy
+cd /home
+git clone https://github.com/thaisung/Quoc_Mlh_Dermalosophy.git sleekproject_dermalosophy
+ls /home/sleekproject_dermalosophy/sleeksoft/manage.py          # phải thấy file này
 ```
 
-Repo có thư mục `sleeksoft/` bên trong, nên thư mục dự án là `/home/sleekproject/dermalosophy/sleeksoft`.
-
-**Cách B: copy từ máy tính** (không dùng Git). Trên máy tính, nén thư mục `sleeksoft` **trừ** `.env`, `staticfiles/`, `__pycache__/`. Thư mục `upload/` chỉ cần mang theo nếu làm mục 7B. Sau đó:
-
-```bash
-# trên máy tính (PowerShell / Git Bash)
-scp sleeksoft.zip sleekproject@IP-VPS:/home/sleekproject/
-# trên VPS
-mkdir -p /home/sleekproject/dermalosophy
-cd /home/sleekproject/dermalosophy && unzip ../sleeksoft.zip
-```
+Nếu repo để **Private**, khi git hỏi mật khẩu thì **không** nhập mật khẩu GitHub, mà dán **Personal Access Token**
+(GitHub → Settings → Developer settings → Personal access tokens → tạo token có quyền đọc repo).
+Để lần sau `git pull` không phải nhập lại: `git config --global credential.helper store` (chạy trước lần pull đầu tiên).
 
 ---
 
 ## 4. Tạo môi trường Python riêng
 
 ```bash
-cd /home/sleekproject/dermalosophy
+cd /home/sleekproject_dermalosophy
 python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip
@@ -118,7 +128,7 @@ sudo -u postgres psql -c "ALTER USER dermalosophy_user CREATEDB;"   # để ch�
 ## 6. Tạo file `.env`
 
 ```bash
-cd /home/sleekproject/dermalosophy/sleeksoft
+cd /home/sleekproject_dermalosophy/sleeksoft
 cp .env.example .env
 python3 -c "import secrets; print(secrets.token_urlsafe(50))"    # copy chuỗi này làm SECRET_KEY
 nano .env
@@ -152,14 +162,14 @@ EMAIL_HOST_USER=email-gui-thu@gmail.com
 EMAIL_HOST_PASSWORD=<App Password 16 ký tự của Gmail>
 ```
 
-Lưu: **Ctrl + O**, Enter, **Ctrl + X**. Bảo vệ file: `chmod 600 .env`
+Lưu: **Ctrl + O**, Enter, **Ctrl + X**.
 
 ---
 
 ## 7. Khởi tạo dự án
 
 ```bash
-cd /home/sleekproject/dermalosophy/sleeksoft
+cd /home/sleekproject_dermalosophy/sleeksoft
 source ../venv/bin/activate
 
 python manage.py deploy_info      # PHẢI thấy: Dự án = dermalosophy, Database = dermalosophy
@@ -179,10 +189,10 @@ python manage.py createsuperuser          # tạo tài khoản admin
 **7B. Mang nguyên nội dung đã nhập ở máy tính lên** (sản phẩm, bài viết, ảnh, tài khoản admin):
 
 ```bash
-# --- trên máy tính, trong thư mục sleeksoft:
+# --- trên máy tính, trong thư mục sleeksoft (thư mục có manage.py):
 pg_dump -h localhost -U <user_db_may_tinh> -d dermalosophy --no-owner --no-acl -Fc -f dermalosophy.dump
-scp dermalosophy.dump sleekproject@IP-VPS:/home/sleekproject/dermalosophy/sleeksoft/
-scp -r upload sleekproject@IP-VPS:/home/sleekproject/dermalosophy/sleeksoft/
+scp dermalosophy.dump root@IP-VPS:/home/sleekproject_dermalosophy/sleeksoft/
+scp -r upload root@IP-VPS:/home/sleekproject_dermalosophy/sleeksoft/
 
 # --- trên VPS (thay cho "migrate" ở trên nếu database còn trống):
 pg_restore -h localhost -U dermalosophy_user -d dermalosophy --no-owner --no-acl dermalosophy.dump
@@ -196,15 +206,14 @@ Sau đó (cả 7A và 7B):
 python manage.py collectstatic --noinput
 python manage.py test sleekweb            # phải báo: OK
 
-# quyền thư mục ảnh: gunicorn (sleekproject) ghi được, nginx (www-data) đọc được
+# mã nguồn giữ chủ sở hữu root (để git pull chạy bình thường);
+# website (user www-data) chỉ cần: GHI vào upload/ và ĐỌC được .env
 mkdir -p upload
-sudo chown -R sleekproject:www-data upload staticfiles
-sudo chmod -R g+rX upload staticfiles
+chown -R www-data:www-data upload
+chown root:www-data .env && chmod 640 .env
 
-# kiểm tra nginx (user www-data) đọc được file tĩnh và ảnh - phải in ra "OK"
-sudo -u www-data test -r staticfiles/dermalosophy/assets/union.svg && echo OK
-# nếu KHÔNG in ra OK: cho phép đi qua các thư mục cha rồi kiểm tra lại
-sudo chmod o+x /home/sleekproject /home/sleekproject/dermalosophy /home/sleekproject/dermalosophy/sleeksoft
+# kiểm tra quyền - phải in ra "OK"
+sudo -u www-data test -r staticfiles/dermalosophy/assets/union.svg && sudo -u www-data test -w upload && echo OK
 ```
 
 ---
@@ -214,7 +223,7 @@ sudo chmod o+x /home/sleekproject /home/sleekproject/dermalosophy /home/sleekpro
 File mẫu nằm trong `deploy/`. Nếu thư mục hoặc user **khác** quy ước ở đầu file, sửa đường dẫn và `User=` trong `deploy/dermalosophy.service` trước.
 
 ```bash
-cd /home/sleekproject/dermalosophy/sleeksoft
+cd /home/sleekproject_dermalosophy/sleeksoft
 sudo cp deploy/dermalosophy.socket deploy/dermalosophy.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now dermalosophy.socket
@@ -296,16 +305,22 @@ Vài ngày sau, khi chắc chắn HTTPS ổn định, đặt thêm `SECURE_HSTS_
 
 ## 12. Cập nhật code về sau
 
+Ở máy tính: sửa code → chạy `python manage.py test sleekweb` → `git add` / `git commit` / `git push`. Sau đó trên VPS:
+
 ```bash
-cd /home/sleekproject/dermalosophy && git pull          # hoặc copy file mới lên như mục 3B
+cd /home/sleekproject_dermalosophy
+git pull
 source venv/bin/activate && cd sleeksoft
 python manage.py deploy_info          # xác nhận đúng dự án
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py collectstatic --noinput
 python manage.py check
+chown -R www-data:www-data upload     # lệnh chạy bằng root có thể tạo ảnh mới -> trả quyền cho website
 sudo systemctl restart dermalosophy
 ```
+
+`.env`, `upload/` (ảnh), `staticfiles/`, `venv/` **không** nằm trong Git, nên `git pull` không ghi đè chúng.
 
 ---
 
@@ -340,7 +355,7 @@ sudo systemctl restart dermalosophy                     # khởi động lại d
 | **400 Bad Request** | tên miền chưa có trong `ALLOWED_HOSTS` | thêm vào `.env`, restart |
 | **403 CSRF** khi đăng nhập / lưu | thiếu `CSRF_TRUSTED_ORIGINS` (https) | thêm tên miền dạng `https://...` vào `.env`, restart |
 | Website **không có CSS / ảnh thiết kế** | chưa `collectstatic` hoặc nginx không đọc được | chạy `collectstatic`, làm lại phần quyền ở mục 7 |
-| **Không tải ảnh lên được** | thư mục `upload/` không có quyền ghi | `sudo chown -R sleekproject:www-data upload` |
+| **Không tải ảnh lên được** | thư mục `upload/` không có quyền ghi | `chown -R www-data:www-data /home/sleekproject_dermalosophy/sleeksoft/upload` |
 | **413 Request Entity Too Large** | ảnh quá lớn so với giới hạn nginx | tăng `client_max_body_size` trong file nginx |
 | Lỗi `.env không phải .env của dự án` | dùng nhầm `.env` | kiểm tra dòng `PROJECT_NAME=dermalosophy` |
 | Hiện **website của dự án cũ** khi vào tên miền mới | DNS chưa trỏ đúng / nginx chưa reload | kiểm tra mục 1 và `sudo nginx -t && sudo systemctl reload nginx` |
@@ -351,7 +366,7 @@ sudo systemctl restart dermalosophy                     # khởi động lại d
 ## 15. Sao lưu định kỳ
 
 ```bash
-cd /home/sleekproject/dermalosophy/sleeksoft
+cd /home/sleekproject_dermalosophy/sleeksoft
 pg_dump -h localhost -U dermalosophy_user -d dermalosophy -Fc -f ~/backup_dermalosophy_$(date +%F).dump
 tar -czf ~/backup_upload_$(date +%F).tar.gz upload
 ```

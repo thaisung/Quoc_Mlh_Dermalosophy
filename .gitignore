@@ -1,2 +1,4 @@
-﻿sleeksoft/.env
+sleeksoft/.env
 sleeksoft/upload/
+venv/
+sleeksoft/VPS_LOCAL_NOTE.txt
