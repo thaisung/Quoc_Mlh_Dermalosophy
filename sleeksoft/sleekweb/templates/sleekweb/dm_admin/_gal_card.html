@@ -1,0 +1,11 @@
+{% load dm_icons %}<div class="gal-card{% if not sf.instance.pk %} new{% endif %}" data-gal>
+  {% for hidden in sf.hidden_fields %}{{ hidden }}{% endfor %}
+  {{ sf.image }}
+  {% for e in sf.image.errors %}<span class="err">{% icon "alert" 14 %}{{ e }}</span>{% endfor %}
+  <div class="gal-foot">
+    <label class="gal-order">{% icon "menu" 14 %} Thứ tự {{ sf.order }}</label>
+    {% if sf.instance.pk %}<label class="btn sm danger gal-del">{{ sf.DELETE }}{% icon "trash" 14 %}<span>Xoá khỏi gallery</span></label>
+    {% else %}<span class="gal-newtag"><span class="t-empty">{% icon "plus" 13 2.2 %} Ô trống để thêm ảnh</span><span class="t-new">{% icon "check" 13 2.4 %} Ảnh mới · chưa lưu</span></span>{% endif %}
+  </div>
+  <div class="gal-delmask">{% icon "trash" 26 %}<b>Sẽ xoá khi bấm Lưu</b><button type="button" class="btn sm view gal-undo">{% icon "back" 14 %} Hoàn tác</button></div>
+</div>

@@ -1,0 +1,307 @@
+{% extends 'sleekweb/dm_admin/base.html' %}{% load dm_icons %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block head %}{{ form.media }}
+<style>
+.fs{margin-bottom:18px}
+.fs>.pad{padding-top:20px}
+.inl-row{display:grid;grid-template-columns:150px 1fr 110px 90px;gap:16px;align-items:start;padding:16px 20px;border-top:1px solid var(--line)}
+.inl-row.faq{grid-template-columns:1fr 1.4fr 90px 90px}
+.inl-row:first-of-type{border-top:0}
+.inl-row .cur-img{width:150px;height:150px}
+.inl-row .del{display:flex;align-items:center;gap:6px;color:var(--bad);font-size:13px;padding-top:30px}
+.inl-row .del input{accent-color:var(--bad);width:16px;height:16px}
+.inl-row.new{background:color-mix(in srgb,var(--c) 4%,#fff)}
+.inl-head{display:flex;justify-content:space-between;align-items:center}
+.inl-note{font-size:12.5px;color:var(--mute);padding:0 20px 14px}
+@media (max-width:960px){.inl-row,.inl-row.faq{grid-template-columns:1fr}}
+/* thêm nhiều ảnh */
+.gal-add{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 20px 0;padding:18px 20px;border:2px dashed color-mix(in srgb,var(--c) 45%,#d1d5db);
+  border-radius:14px;background:color-mix(in srgb,var(--c) 5%,#fff);transition:background .15s,border-color .15s}
+.gal-add.drag{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+.gal-add .tile{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none}
+.gal-add b{display:block;font-weight:600;font-size:15px}.gal-add span{font-size:13px;color:var(--mute)}
+.gal-multi{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.gal-added{margin-left:auto;padding:6px 12px;border-radius:99px;background:#ecfdf5;color:#047857!important;font-weight:500}
+.gal-card.fresh{animation:galIn .35s ease}
+.gal-newtag .t-new{display:none;color:#047857;font-weight:500}
+.gal-card:has(.ip.isnew) .gal-newtag .t-new{display:inline-flex;align-items:center;gap:5px}
+.gal-card:has(.ip.isnew) .gal-newtag .t-empty{display:none}
+.gal-newtag .t-empty{display:inline-flex;align-items:center;gap:5px}
+@keyframes galIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+/* màn hình chờ khi lưu */
+.sv{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sv[hidden]{display:none}
+.sv-box{width:min(480px,100%);background:#fff;border-radius:20px;padding:30px 28px 22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.sv-spin{position:relative;width:72px;height:72px;margin:0 auto 16px;display:grid;place-items:center;color:var(--c)}
+.sv-spin span{position:absolute;inset:0;border-radius:50%;border:4px solid color-mix(in srgb,var(--c) 15%,#fff);border-top-color:var(--c);animation:svSpin .9s linear infinite}
+.sv.done .sv-spin span{animation:none;border-color:#10b981}
+@keyframes svSpin{to{transform:rotate(360deg)}}
+.sv-box h3{margin:0 0 6px;font-size:19px;font-weight:600}
+.sv-box>p{margin:0;color:var(--mute);line-height:1.55}
+.sv-steps{margin-top:20px;text-align:left;display:grid;gap:10px}
+.sv-steps[hidden]{display:none}
+.sv-step{display:grid;grid-template-columns:30px 1fr 44px;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;opacity:.45;transition:opacity .2s,border-color .2s,background .2s}
+.sv-step.on{opacity:1;border-color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 5%,#fff)}
+.sv-step.ok{opacity:1}
+.sv-step i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px;background:#f3f4f6;color:var(--mute)}
+.sv-step.on i{background:var(--c);color:#fff}
+.sv-step.ok i{background:#10b981;color:#fff;font-size:0}
+.sv-step.ok i::after{content:"✓";font-size:14px}
+.sv-step b{display:block;font-size:14px;font-weight:600}
+.sv-step span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.sv-step em{font-style:normal;font-weight:600;font-size:13px;color:var(--c);text-align:right;display:flex;justify-content:flex-end}
+.sv-bar{height:6px;border-radius:99px;background:#eef0f3;overflow:hidden;margin-top:8px}
+.sv-bar>div{height:100%;width:0;background:var(--c);border-radius:99px;transition:width .2s}
+.sv-bar.ind{display:none}
+.sv-step.on .sv-bar.ind{display:block}
+.sv-bar.ind>div{width:35%;animation:svInd 1.2s ease-in-out infinite}
+@keyframes svInd{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.sv-note{display:flex!important;align-items:center;justify-content:center;gap:6px;margin-top:16px!important;font-size:12.5px;color:#b45309!important}
+/* thanh lưu luôn hiện ở đáy màn hình khi cuộn */
+.savebar{position:sticky;bottom:12px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;margin-top:4px;
+  background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);
+  border-top:3px solid var(--c);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.06)}
+.sb-dirty{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:#fffbeb;color:#b45309;font-size:13px;font-weight:500}
+.sb-dirty[hidden]{display:none}
+.sb-hint{font-size:12px;color:var(--mute)}
+.sb-del{margin-left:auto}
+@media (max-width:700px){.sb-hint{display:none}.savebar{bottom:6px;padding:10px}}
+</style>{% endblock %}
+{% block content %}
+<div class="top"><div class="ttl"><span class="tile tint">{% if obj or cfg.singleton %}{% icon cfg.icon 26 %}{% else %}{% icon "plus" 26 2 %}{% endif %}</span>
+  <div>
+  {% if not cfg.singleton %}<a class="crumb" href="{% url 'adm_list' cfg.key %}">{% icon "back" 14 %} {{ cfg.title }}</a>{% endif %}
+  <h1>{% if cfg.singleton %}{{ cfg.title }}{% elif obj %}{{ obj }}{% else %}Thêm {{ cfg.title|lower }}{% endif %}</h1>
+  {% if cfg.singleton and cfg.hint %}<p>{{ cfg.hint }}</p>{% endif %}</div></div>
+  {% if obj and cfg.view_on_site %}<a class="btn ghost" href="{{ obj.get_absolute_url }}" target="_blank" rel="noopener">{% icon "eye" 16 %} Xem trên website</a>{% endif %}
+</div>
+
+{% if cfg.key == 'contacts' and obj %}
+<div class="card" style="margin-bottom:18px">
+  <h2><span class="tile tint">{% icon "message" 17 %}</span>Nội dung liên hệ</h2>
+  <div class="pad"><dl class="dl">
+    <dt>{% icon "calendar" 15 %} Ngày gửi</dt><dd>{{ obj.created_at|date:"d/m/Y H:i" }}</dd>
+    <dt>{% icon "user" 15 %} Họ và tên</dt><dd>{{ obj.name }}</dd>
+    <dt>{% icon "building" 15 %} Clinic / cơ sở</dt><dd>{{ obj.org }}</dd>
+    <dt>{% icon "phone" 15 %} Số điện thoại</dt><dd><a href="tel:{{ obj.phone }}">{{ obj.phone }}</a></dd>
+    <dt>{% icon "mail" 15 %} Email</dt><dd><a href="mailto:{{ obj.email }}">{{ obj.email }}</a></dd>
+    <dt>{% icon "tag" 15 %} Quan tâm đến</dt><dd>{{ obj.topic|default:"—" }}</dd>
+    <dt>{% icon "message" 15 %} Nội dung</dt><dd>{{ obj.message }}</dd>
+  </dl></div>
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {% if form.errors or form.non_field_errors %}<div class="msg error">{% icon "alert" 18 %}Vui lòng kiểm tra lại các ô báo lỗi bên dưới.{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  {% for fs in fieldsets %}
+  <div class="card fs">
+    {% if fs.title %}<h2><span class="tile tint">{% icon fs.icon 17 %}</span>{{ fs.title }}</h2>{% endif %}
+    <div class="pad"><div class="form">
+      {% for f in fs.fields %}
+        {% with w=f.field.widget.input_type %}
+        <div class="fld {% if w == 'checkbox' %}chk{% endif %} {% if f.field.widget.attrs.rows or f.name == 'content' or f.name == 'map_url' or f.name == 'contact_url' %}full{% endif %}">
+          {% if w == 'checkbox' %}{{ f }}<label for="{{ f.id_for_label }}">{{ f.label }}</label>
+          {% else %}
+            <label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="req">*</span>{% endif %}</label>
+            {{ f }}
+          {% endif %}
+          {% if f.help_text %}<span class="help">{% icon "info" 14 %}{{ f.help_text }}</span>{% endif %}
+          {% for e in f.errors %}<span class="err">{% icon "alert" 14 %}{{ e }}</span>{% endfor %}
+        </div>
+        {% endwith %}
+      {% endfor %}
+    </div></div>
+  </div>
+  {% endfor %}
+
+  {% for inl in inlines %}
+  <div class="card fs">
+    <h2><span class="tile tint">{% icon inl.icon 17 %}</span>{{ inl.title }}</h2>
+    {{ inl.fs.management_form }}
+    {% if inl.fs.non_form_errors %}<div class="msg error" style="margin:14px 20px 0">{% icon "alert" 18 %}{{ inl.fs.non_form_errors|join:" " }}</div>{% endif %}
+    {% if inl.prefix == 'images' %}
+    <div class="gal-add" data-gal-add="{{ inl.prefix }}">
+      <input type="file" accept="image/*" multiple id="gal-multi-{{ inl.prefix }}" class="gal-multi">
+      <span class="tile tint">{% icon "image" 26 1.6 %}</span>
+      <div><b>Thêm nhiều ảnh cùng lúc</b><span>Kéo thả nhiều ảnh vào đây, hoặc</span></div>
+      <label class="btn" for="gal-multi-{{ inl.prefix }}">{% icon "plus" 16 2.2 %} Chọn nhiều ảnh</label>
+      <span class="gal-added" hidden></span>
+    </div>
+    <div class="gal" id="gal-{{ inl.prefix }}">
+      {% for sf in inl.fs %}{% include "sleekweb/dm_admin/_gal_card.html" %}{% endfor %}
+    </div>
+    <template id="gal-tpl-{{ inl.prefix }}">{% with sf=inl.fs.empty_form %}{% include "sleekweb/dm_admin/_gal_card.html" %}{% endwith %}</template>
+    {% else %}
+    {% for sf in inl.fs %}
+      <div class="inl-row {% if inl.prefix == 'faqs' %}faq{% endif %} {% if not sf.instance.pk %}new{% endif %}">
+        {% for hidden in sf.hidden_fields %}{{ hidden }}{% endfor %}
+        {% for f in sf.visible_fields %}{% if f.name != 'DELETE' %}
+          <div class="fld">
+            <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+            {{ f }}
+            {% for e in f.errors %}<span class="err">{% icon "alert" 14 %}{{ e }}</span>{% endfor %}
+          </div>
+        {% endif %}{% endfor %}
+        {% if sf.instance.pk %}<label class="del">{{ sf.DELETE }} {% icon "trash" 14 %} Xoá</label>{% else %}<span class="help" style="padding-top:30px">Dòng mới</span>{% endif %}
+      </div>
+    {% endfor %}
+    {% endif %}
+    <p class="inl-note">{% icon "info" 13 %} Lưu xong sẽ có thêm dòng trống để nhập tiếp. Tick "Xoá" rồi bấm Lưu để xoá một dòng.</p>
+  </div>
+  {% endfor %}
+
+  <div class="savebar" id="savebar">
+    <button class="btn" type="submit" title="Lưu (Ctrl + S)">{% icon "save" 16 %} Lưu</button>
+    {% if not cfg.singleton %}<button class="btn ghost" type="submit" name="continue" value="1">{% icon "check" 16 2.2 %} Lưu và tiếp tục sửa</button>
+    <a class="btn ghost" href="{% url 'adm_list' cfg.key %}">{% icon "x" 16 %} Huỷ</a>{% endif %}
+    <span class="sb-dirty" id="sb-dirty" hidden>{% icon "alert" 15 %} Có thay đổi chưa lưu</span>
+    <span class="sb-hint">Ctrl + S để lưu nhanh</span>
+    {% if deletable %}<button class="btn danger sb-del" type="submit" form="delete-form">{% icon "trash" 16 %} Xoá mục này</button>{% endif %}
+  </div>
+</form>
+<div class="sv" id="sv" hidden role="alertdialog" aria-modal="true" aria-live="polite">
+  <div class="sv-box">
+    <div class="sv-spin" aria-hidden="true"><span></span>{% icon "save" 26 1.8 %}</div>
+    <h3 id="sv-title">Đang lưu thay đổi…</h3>
+    <p id="sv-text">Vui lòng chờ trong giây lát.</p>
+    <div class="sv-steps" id="sv-steps" hidden>
+      <div class="sv-step" id="sv-s1"><i>1</i><div><b>Tải ảnh lên máy chủ</b><span id="sv-s1t"></span>
+        <div class="sv-bar"><div id="sv-fill"></div></div></div><em id="sv-pct">0%</em></div>
+      <div class="sv-step" id="sv-s2"><i>2</i><div><b>Chuyển đổi ảnh sang WebP &amp; lưu</b><span>Giúp ảnh nhẹ hơn, web tải nhanh hơn</span>
+        <div class="sv-bar ind"><div></div></div></div><em>{% icon "image" 16 %}</em></div>
+    </div>
+    <p class="sv-note">{% icon "alert" 14 %} Vui lòng không đóng hoặc tải lại trang trong lúc lưu.</p>
+  </div>
+</div>
+{% if deletable %}
+<form id="delete-form" method="post" action="{% url 'adm_delete' cfg.key obj.pk %}" data-confirm="Xoá {{ cfg.title|lower }} này?" data-confirm-item="{{ obj }}" data-confirm-text="Mục này sẽ bị xoá vĩnh viễn và không thể khôi phục." hidden>{% csrf_token %}</form>
+{% endif %}
+<script>
+/* Gallery: thêm nhiều ảnh cùng lúc */
+(function(){
+  document.querySelectorAll('[data-gal-add]').forEach(function(zone){
+    var prefix=zone.dataset.galAdd,input=zone.querySelector('.gal-multi'),grid=document.getElementById('gal-'+prefix),
+        tpl=document.getElementById('gal-tpl-'+prefix),total=document.getElementById('id_'+prefix+'-TOTAL_FORMS'),
+        badge=zone.querySelector('.gal-added'),added=0;
+    function nextOrder(){var m=-1;grid.querySelectorAll('input[name$="-order"]').forEach(function(i){var v=parseInt(i.value,10);if(!isNaN(v)&&v>m)m=v;});return m+1;}
+    function emptyCards(){return [].filter.call(grid.querySelectorAll('[data-gal]'),function(c){var f=c.querySelector('.ip-file');
+      return c.classList.contains('new')&&f&&!f.files.length;});}
+    function addFiles(files){
+      files=[].filter.call(files,function(f){return /^image\//.test(f.type);});
+      if(!files.length){alert('Vui lòng chọn tệp ảnh (jpg, png, webp...)');return;}
+      var free=emptyCards();
+      files.forEach(function(f){
+        var card=free.shift();
+        if(!card){
+          var n=parseInt(total.value,10);
+          var wrap=document.createElement('div');wrap.innerHTML=tpl.innerHTML.replace(/__prefix__/g,n).trim();
+          card=wrap.firstElementChild;grid.appendChild(card);total.value=n+1;
+          card.querySelectorAll('[data-ip]').forEach(window.dmInitIP);window.dmInitGal(card);
+        }
+        var order=card.querySelector('input[name$="-order"]');if(order)order.value=nextOrder();
+        var box=card.querySelector('[data-ip]'),fi=box.querySelector('.ip-file');
+        try{var dt=new DataTransfer();dt.items.add(f);fi.files=dt.files;}catch(e){return;}
+        box.dmShow(f);card.classList.add('fresh');fi.dispatchEvent(new Event('change',{bubbles:true}));
+        added++;
+      });
+      badge.textContent='Đã thêm '+added+' ảnh · bấm Lưu để tải lên';badge.hidden=false;
+      input.value='';
+      grid.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    input.addEventListener('change',function(){if(input.files.length)addFiles(input.files);});
+    ['dragenter','dragover'].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.add('drag');});});
+    ['dragleave','drop'].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.remove('drag');});});
+    zone.addEventListener('drop',function(e){if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
+  });
+})();
+(function(){
+  var f=document.querySelector('form[enctype="multipart/form-data"]'),dirty=document.getElementById('sb-dirty'),changed=false,sending=false;
+  if(!f)return;
+  function mark(){if(!changed){changed=true;dirty.hidden=false;}}
+  f.addEventListener('input',mark);f.addEventListener('change',mark);
+  if(window.CKEDITOR)CKEDITOR.on('instanceReady',function(e){e.editor.on('change',mark);});
+  f.addEventListener('submit',function(){sending=true;});
+
+  /* ---- nhớ vị trí cuộn khi "Lưu và tiếp tục sửa" / Ctrl+S, mở lại đúng chỗ ---- */
+  var KEY='dm-scroll';
+  f.addEventListener('submit',function(e){
+    var b=e.submitter,stay=(b&&b.name==='continue')||{{ cfg.singleton|yesno:"true,false" }};
+    if(stay)try{sessionStorage.setItem(KEY,JSON.stringify({y:window.scrollY,t:Date.now()}));}catch(err){}
+    else try{sessionStorage.removeItem(KEY);}catch(err){}
+  },true);
+  (function restore(){
+    var saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY)||'null');sessionStorage.removeItem(KEY);}catch(err){}
+    var firstErr=document.querySelector('.fld .err, .inl-row .err, .gal-card .err')||document.querySelector('.msg.error');
+    if('scrollRestoration' in history)history.scrollRestoration='manual';
+    function go(){
+      if(firstErr){var r=firstErr.closest('.fld')||firstErr;window.scrollTo(0,Math.max(0,r.getBoundingClientRect().top+window.scrollY-120));}
+      else if(saved&&Date.now()-saved.t<120000)window.scrollTo(0,saved.y);
+    }
+    if(!firstErr&&!(saved&&Date.now()-saved.t<120000))return;
+    go();                                              // ngay khi trang hiện
+    window.addEventListener('load',go,{once:true});    // chỉnh lại sau khi ảnh / trình soạn thảo tải xong
+    setTimeout(go,600);
+  })();
+
+  /* ---- màn hình chờ khi lưu: tải ảnh lên (có %) -> chuyển đổi WebP -> hiện kết quả ---- */
+  var sv=document.getElementById('sv'),$=function(id){return document.getElementById(id);};
+  function human(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
+  function phase2(n){
+    $('sv-s1').classList.remove('on');$('sv-s1').classList.add('ok');$('sv-pct').textContent='';
+    $('sv-s2').classList.add('on');
+    $('sv-title').textContent='Đang chuyển đổi '+n+' ảnh sang WebP…';
+    $('sv-text').textContent='Máy chủ đang nén và tối ưu ảnh. Ảnh càng lớn, càng nhiều thì càng lâu (thường vài giây).';
+  }
+  f.addEventListener('submit',function(e){
+    if(e.defaultPrevented)return;
+    var files=[].filter.call(f.querySelectorAll('input[type=file][name]'),function(i){return i.files&&i.files.length;}),
+        n=files.length,size=files.reduce(function(s,i){return s+i.files[0].size;},0);
+    sv.hidden=false;document.body.style.overflow='hidden';
+    if(n){
+      $('sv-steps').hidden=false;$('sv-s1').classList.add('on');
+      $('sv-title').textContent='Đang tải '+n+' ảnh lên…';
+      $('sv-text').textContent='Ảnh sẽ được tự động chuyển sang WebP cho nhẹ, nên lưu sẽ lâu hơn bình thường một chút.';
+      $('sv-s1t').textContent=n+' ảnh · '+human(size);
+    }
+    if(!n||!window.XMLHttpRequest||!window.FormData)return;   // không có ảnh: lưu bình thường
+    e.preventDefault();
+    if(window.CKEDITOR)for(var k in CKEDITOR.instances)CKEDITOR.instances[k].updateElement();
+    var fd=new FormData(f),btn=e.submitter;
+    if(btn&&btn.name)fd.append(btn.name,btn.value);
+    var x=new XMLHttpRequest();
+    x.open('POST',f.getAttribute('action')||location.href);
+    x.setRequestHeader('X-DM-Ajax','1');
+    x.upload.onprogress=function(ev){if(!ev.lengthComputable)return;var p=Math.round(ev.loaded*100/ev.total);
+      $('sv-fill').style.width=p+'%';$('sv-pct').textContent=p+'%';};
+    x.upload.onload=function(){$('sv-fill').style.width='100%';phase2(n);};
+    x.onload=function(){
+      var ct=x.getResponseHeader('Content-Type')||'';
+      if(x.status===200&&ct.indexOf('application/json')===0){        // lưu thành công -> sang trang tiếp theo
+        var r=JSON.parse(x.responseText);
+        sv.classList.add('done');$('sv-s2').classList.remove('on');$('sv-s2').classList.add('ok');
+        $('sv-title').textContent='Đã lưu xong!';$('sv-text').textContent='Đang mở lại trang…';
+        location.href=r.redirect;
+      }else if(x.status===200&&ct.indexOf('text/html')===0){        // form có lỗi nhập liệu -> hiện lại trang báo lỗi
+        if(window.CKEDITOR){for(var k in CKEDITOR.instances){try{CKEDITOR.instances[k].destroy(true);}catch(err){}}try{delete window.CKEDITOR;}catch(err){window.CKEDITOR=undefined;}}
+        document.open();document.write(x.responseText);document.close();window.scrollTo(0,0);
+      }else{fallback();}
+    };
+    x.onerror=fallback;
+    function fallback(){   // lỗi mạng / máy chủ: báo và cho gửi lại theo cách thường
+      sv.hidden=true;document.body.style.overflow='';
+      if(window.dmConfirm)dmConfirm({title:'Lưu chưa thành công',text:'Có lỗi khi gửi dữ liệu (mất mạng hoặc ảnh quá lớn). Bấm "Thử lại" để gửi lại.',ok:'Thử lại'})
+        .then(function(y){if(y){sending=true;HTMLFormElement.prototype.submit.call(f);}});
+    }
+    x.send(fd);
+  });
+  window.addEventListener('beforeunload',function(e){if(changed&&!sending){e.preventDefault();e.returnValue='';}});
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();
+      if(window.CKEDITOR)for(var k in CKEDITOR.instances)CKEDITOR.instances[k].updateElement();
+      var b=f.querySelector('.savebar button[name="continue"]')||f.querySelector('.savebar button[type="submit"]');
+      sending=true;f.requestSubmit?f.requestSubmit(b):b.click();}
+  });
+})();
+</script>
+{% endblock %}

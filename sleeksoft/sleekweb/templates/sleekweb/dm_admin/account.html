@@ -1,0 +1,22 @@
+{% extends 'sleekweb/dm_admin/base.html' %}{% load dm_icons %}
+{% block title %}Tài khoản{% endblock %}
+{% block content %}
+<div class="top"><div class="ttl"><span class="tile tint">{% icon "account" 26 %}</span>
+  <div><h1>Tài khoản</h1><p>Tên đăng nhập: <b>{{ request.user.username }}</b></p></div></div></div>
+<div class="two">
+  <form class="card" method="post" style="--c:#4f46e5">{% csrf_token %}
+    <h2><span class="tile tint">{% icon "user" 17 %}</span>Thông tin cá nhân</h2>
+    <div class="pad"><div class="form" style="grid-template-columns:1fr">
+      {% for f in info %}<div class="fld"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<span class="err">{% icon "alert" 14 %}{{ e }}</span>{% endfor %}</div>{% endfor %}
+    </div>
+    <div class="actions"><button class="btn" type="submit" name="save_info" value="1">{% icon "save" 16 %} Lưu thông tin</button></div></div>
+  </form>
+  <form class="card" method="post" style="--c:#dc2626">{% csrf_token %}
+    <h2><span class="tile tint">{% icon "lock" 17 %}</span>Đổi mật khẩu</h2>
+    <div class="pad"><div class="form" style="grid-template-columns:1fr">
+      {% for f in pwd %}<div class="fld"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<span class="err">{% icon "alert" 14 %}{{ e }}</span>{% endfor %}</div>{% endfor %}
+    </div>
+    <div class="actions"><button class="btn" type="submit" name="save_password" value="1">{% icon "key" 16 %} Đổi mật khẩu</button></div></div>
+  </form>
+</div>
+{% endblock %}

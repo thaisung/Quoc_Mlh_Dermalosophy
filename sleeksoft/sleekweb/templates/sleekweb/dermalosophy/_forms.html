@@ -1,0 +1,43 @@
+<script>
+/* Gửi form đăng ký bản tin + form liên hệ về Django.
+   Listener đặt ở pha capture của document nên chạy trước (và chặn) đoạn xử lý demo có sẵn trong trang. */
+(function(){
+  var NL="{% url 'dm_newsletter' %}",CT="{% url 'dm_contact' %}",TK="{{ csrf_token }}";
+  var RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var NOTES={'subscribe':'subnote','m-subscribe':'m-note','nl':'nl-note'};
+  function post(url,fd){
+    return fetch(url,{method:'POST',body:fd,credentials:'same-origin',headers:{'X-CSRFToken':TK,'X-Requested-With':'XMLHttpRequest'}})
+      .then(function(r){return r.json();});
+  }
+  document.addEventListener('submit',function(e){
+    var f=e.target,id=f&&f.id;
+    if(NOTES[id]){
+      e.preventDefault();e.stopImmediatePropagation();
+      var inp=f.querySelector('input[type=email]'),n=document.getElementById(NOTES[id]),v=inp?inp.value.trim():'';
+      if(!n)return;
+      if(!RE.test(v)){n.textContent='Vui lòng nhập email hợp lệ.';return;}
+      n.textContent='Đang gửi…';
+      var fd=new FormData();fd.append('email',v);
+      post(NL,fd).then(function(d){n.textContent=d.message;if(d.success)f.reset();})
+        .catch(function(){n.textContent='Có lỗi xảy ra, vui lòng thử lại sau.';});
+    }else if(id==='cf'){
+      e.preventDefault();e.stopImmediatePropagation();
+      var ok=true;
+      f.querySelectorAll('[required]').forEach(function(x){
+        var er=f.querySelector('[data-err="'+x.name+'"]'),bad=x.type==='checkbox'?!x.checked:!x.value.trim();
+        if(!bad&&x.type==='email')bad=!RE.test(x.value.trim());
+        if(!bad&&x.name==='phone')bad=!/^[0-9 +().-]{8,}$/.test(x.value.trim());
+        if(er)er.textContent=bad?(x.dataset.msg||'Vui lòng điền thông tin này.'):'';
+        if(bad&&ok)x.focus();ok=ok&&!bad;
+      });
+      var note=document.getElementById('cf-note');
+      if(!ok){if(note)note.textContent='';return;}
+      if(note)note.textContent='Đang gửi…';
+      var btn=f.querySelector('[type=submit]');if(btn)btn.disabled=true;
+      post(CT,new FormData(f)).then(function(d){if(note)note.textContent=d.message;if(d.success)f.reset();})
+        .catch(function(){if(note)note.textContent='Có lỗi xảy ra, vui lòng thử lại sau.';})
+        .then(function(){if(btn)btn.disabled=false;});
+    }
+  },true);
+})();
+</script>

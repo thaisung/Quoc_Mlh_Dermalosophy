@@ -1,0 +1,19 @@
+{% load dm_icons %}<div class="ip{% if widget.is_initial %} has{% endif %}{% if widget.compact %} compact{% endif %}" data-ip>
+  <div class="ip-prev" data-ip-drop title="Kéo thả ảnh vào đây">
+    <img class="ip-img" src="{% if widget.is_initial %}{{ widget.value.url }}{% endif %}" data-orig="{% if widget.is_initial %}{{ widget.value.url }}{% endif %}" alt="">
+    <div class="ip-empty">{% icon "image" 30 1.5 %}<b>Chưa có ảnh</b><span>Kéo thả ảnh vào đây<br>hoặc bấm “Chọn ảnh”</span></div>
+    <span class="ip-badge new">{% icon "check" 13 2.4 %} Ảnh mới · chưa lưu</span>
+    <span class="ip-badge del">{% icon "trash" 13 %} Sẽ xoá khi bấm Lưu</span>
+    <a class="ip-zoom" href="{% if widget.is_initial %}{{ widget.value.url }}{% else %}#{% endif %}" title="Xem ảnh to toàn màn hình">{% icon "eye" 15 %}</a>
+  </div>
+  <div class="ip-bar">
+    <span class="ip-name" data-orig="{{ widget.filename }}">{{ widget.filename|default:"Chưa chọn tệp" }}</span><span class="ip-size" hidden></span>
+    <div class="ip-acts">
+      <label class="btn sm edit ip-pick">{% icon "download" 15 %}<span data-has="Thay ảnh" data-none="Chọn ảnh">{% if widget.is_initial %}Thay ảnh{% else %}Chọn ảnh{% endif %}</span>
+        <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %} class="ip-file"></label>
+      {% if widget.is_initial and not widget.required %}<label class="btn sm danger ip-del" title="Xoá ảnh hiện tại">{% icon "trash" 15 %}<span>Xoá ảnh</span>
+        <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}" class="ip-clear"{% if widget.attrs.disabled %} disabled{% endif %}></label>{% endif %}
+      <button type="button" class="btn sm view ip-undo">{% icon "back" 15 %}<span>Hoàn tác</span></button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+# /etc/systemd/system/dermalosophy.socket
+# Socket RIÊNG của dự án Dermalosophy. Dự án kia phải dùng file .sock khác tên.
+[Unit]
+Description=Gunicorn socket - Dermalosophy
+
+[Socket]
+ListenStream=/run/dermalosophy.sock
+SocketUser=www-data
+SocketGroup=www-data
+SocketMode=0660
+
+[Install]
+WantedBy=sockets.target

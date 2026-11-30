@@ -1,0 +1,175 @@
+[
+ {
+  "slug": "acn-bio-gel",
+  "category": "mun",
+  "order": 1,
+  "show_on_home": true,
+  "name": "ACN BIO GEL",
+  "tag": "DA DẦU, DỄ CÓ MỤN",
+  "price_label": "LIÊN HỆ",
+  "short_description": "Một sản phẩm với công thức chuyên sâu, giúp chăm sóc các tổn thương da có viêm trong thời gian ngắn, mang lại làn da mịn màng và không còn mụn.",
+  "content": "<p>Một sản phẩm với công thức chuyên sâu, giúp chăm sóc các tổn thương da có viêm trong thời gian ngắn, mang lại làn da mịn màng và không còn mụn. Công thức kết hợp zinc acetate cùng các chiết xuất thực vật.</p>",
+  "application": "Chăm sóc làn da dễ có mụn: Phù hợp với làn da dầu, dễ xuất hiện mụn và bít tắc.",
+  "key_ingredient_title": "ZINC ACETATE KẾT HỢP CÁC\nCHIẾT XUẤT THỰC VẬT",
+  "ingredients": "Aqua (Water/Eau), Alcohol, Ergothioneine, Cetyl Alcohol, Psoralea Corylifolia (Bakuchi) Seed Extract, Aleurites Moluccana (Kukui) Seed Oil, Epilobium Angustifolium (Willowherb) Flower/Leaf/Stem Extract, Phenoxyethanol, Xanthan Gum, Carbomer, Zinc Acetate, Ethylhexylglycerin, Hippophae Rhamnoides (Sea Buckthorn) Fruit Oil, Triethanolamine, Potassium Sorbate, Sodium Benzoate.",
+  "how_to_use": "Làm sạch và lau khô da. Thoa sản phẩm bằng đầu ngón tay, tránh vùng quanh mắt.\nChờ 5 phút rồi thoa kem dưỡng ẩm hoặc kem chống nắng SPF 50+.",
+  "gallery": [
+   "p/acn-g0.webp",
+   "p/acn-g1.webp",
+   "p/acn-g2.webp",
+   "p/acn-g3.webp"
+  ],
+  "image_alt": "ACN Bio Gel 30 ml",
+  "howto_image": "p/acn-howto.webp",
+  "before_image": "ba-acn-before.webp",
+  "after_image": "ba-acn-after.webp",
+  "banner_image": "p/acn-banner.webp",
+  "box_image": "p/acn-box.webp",
+  "faqs": [
+   [
+    "ACN BIO GEL dành cho làn da nào?",
+    "Sản phẩm nằm trong nhóm chăm sóc da có xu hướng nổi mụn. Tình trạng da và hướng dẫn sử dụng nên được chuyên viên tư vấn dựa trên nhu cầu cụ thể."
+   ],
+   [
+    "Nên sử dụng sản phẩm như thế nào?",
+    "Làm sạch và lau khô da trước khi dùng. Hãng hướng dẫn sử dụng theo chỉ định của chuyên viên, phù hợp với tình trạng da."
+   ],
+   [
+    "Có cần dùng tay để thoa sản phẩm không?",
+    "Hãng hướng dẫn thoa bằng đầu ngón tay, không dùng bông hoặc dụng cụ thoa; tránh vùng quanh mắt và rửa tay sau khi dùng."
+   ],
+   [
+    "Nếu da khô, kích ứng hoặc bong tróc thì nên làm gì?",
+    "Ngưng sử dụng sản phẩm trong ít nhất hai ngày, hoặc đến khi da dịu lại, rồi hỏi chuyên viên về cách tiếp tục sử dụng."
+   ],
+   [
+    "Người đang mang thai hoặc cho con bú có dùng được không?",
+    "Trang thông tin của hãng ghi ACN.E BIO không dành cho người đang mang thai hoặc cho con bú. Hãy đối chiếu thêm hướng dẫn trên bao bì sản phẩm phân phối tại Việt Nam."
+   ]
+  ],
+  "image": "card-acn.webp",
+  "story_image": "sticky-acn.webp",
+  "story_title": "CHĂM SÓC LÀN DA\nDỄ CÓ MỤN",
+  "story_text": "ACN BIO GEL là sản phẩm chăm sóc da hướng đến làn da có xu hướng nổi mụn. Tìm hiểu công thức, cách sử dụng và cách đưa sản phẩm vào routine phù hợp.",
+  "tab_title": "Chăm sóc da có xu hướng nổi mụn",
+  "tab_text": "Tìm hiểu ACN BIO GEL, công thức sản phẩm và cách cân nhắc đưa vào routine chăm sóc da."
+ },
+ {
+  "slug": "pigmento-new-skin-cream",
+  "category": "mau",
+  "order": 2,
+  "show_on_home": true,
+  "name": "PIGMENTO NEW SKIN CREAM",
+  "tag": "DA KHÔNG ĐỀU MÀU",
+  "price_label": "LIÊN HỆ",
+  "short_description": "Dermalosophy Pigmento New Skin Cream là kem dưỡng sáng da đa cơ chế, kết hợp các thành phần hỗ trợ cải thiện nám, thâm sau mụn và tình trạng da không đều màu.",
+  "content": "<p>Dermalosophy Pigmento New Skin Cream là kem dưỡng sáng da đa cơ chế, kết hợp các thành phần hỗ trợ cải thiện nám, thâm sau mụn và tình trạng da không đều màu. Công thức kết hợp tranexamic acid, acetyl glucosamine và các chất chống oxy hóa.</p>",
+  "application": "Chăm sóc làn da không đều màu: Phù hợp với làn da có vết thâm, không đều màu và các biểu hiện tăng sắc tố.",
+  "key_ingredient_title": "TRANEXAMIC ACID KẾT HỢP ACETYL\nGLUCOSAMINE VÀ CÁC CHẤT CHỐNG OXY HÓA",
+  "ingredients": "Aqua (Water/Eau), Sebacic Acid, Acetyl Glucosamine, Cinnamic Acid, Ellagic Acid, Glyceryl Stearate, PEG-100 Stearate, Tranexamic Acid, Ferulic Acid, Curcuma Longa (Turmeric) Root Extract, Histidine, Acetic Acid, Cetyl Palmitate, Ceteareth-20, Octyldecanol, Phytic Acid, Decyl Oleate, Camellia Sinensis (Green Tea) Leaf Extract, Hydroxyethylcellulose, Triethanolamine, Ethylhexylglycerin, Phenoxyethanol.",
+  "how_to_use": "Thoa sản phẩm bằng đầu ngón tay, không sử dụng bông cotton hoặc dụng cụ thoa. Không thoa các sản phẩm chứa hoạt chất lên vùng da quanh mắt.\nSử dụng kem chống nắng tối thiểu SPF 50. Thoa kem dưỡng ẩm hoặc kem chống nắng sau 5 phút kể từ khi sử dụng sản phẩm.",
+  "gallery": [
+   "p/pig-g0.webp",
+   "p/pig-howto.webp",
+   "p/pig-banner.webp"
+  ],
+  "image_alt": "Pigmento New Skin Cream 30 ml",
+  "howto_image": "p/pig-howto.webp",
+  "before_image": "ba-pig-before.webp",
+  "after_image": "ba-pig-after.webp",
+  "banner_image": "p/pig-banner.webp",
+  "box_image": "p/pig-box.webp",
+  "faqs": [
+   [
+    "PIGMENTO NEW SKIN CREAM hướng đến nhu cầu chăm sóc nào?",
+    "Sản phẩm thuộc nhóm chăm sóc da có sắc tố hoặc tông da không đều màu. Việc lựa chọn và sử dụng nên được cân nhắc theo tình trạng da."
+   ],
+   [
+    "Nên sử dụng sản phẩm như thế nào?",
+    "Hãng khuyến nghị tham khảo ý kiến chuyên viên để được hướng dẫn theo quy trình phù hợp. Không tự ý tăng lượng dùng hoặc số lần sử dụng."
+   ],
+   [
+    "Có cần dùng kem chống nắng khi sử dụng PIGMENTO không?",
+    "Có. Hãng hướng dẫn sử dụng kem chống nắng tối thiểu SPF 50 trong quá trình dùng sản phẩm."
+   ],
+   [
+    "Có thể thoa sản phẩm quanh mắt không?",
+    "Không thoa sản phẩm hoạt tính quanh mắt. Hãy làm theo hướng dẫn sử dụng và tư vấn từ chuyên viên."
+   ],
+   [
+    "Bao lâu thì có thể nhận thấy sự thay đổi?",
+    "Thời gian và mức độ thay đổi có thể khác nhau tùy tình trạng da và cách sử dụng. Hãy dùng đúng hướng dẫn và trao đổi với chuyên viên nếu cần điều chỉnh routine."
+   ]
+  ],
+  "image": "card-pig.webp",
+  "story_image": "sticky-pig.webp",
+  "story_title": "CHĂM SÓC LÀN DA\nKHÔNG ĐỀU MÀU",
+  "story_text": "Khám phá PIGMENTO NEW SKIN CREAM và những thông tin cần biết về chăm sóc da không đều màu, từ công thức sản phẩm đến việc duy trì routine và chống nắng.",
+  "tab_title": "Quan tâm đến làn da không đều màu",
+  "tab_text": "Khám phá PIGMENTO NEW SKIN CREAM cùng những thông tin cần biết khi xây dựng routine chăm sóc da."
+ },
+ {
+  "slug": "demi-makeup-spf-50",
+  "category": "nang",
+  "order": 3,
+  "show_on_home": true,
+  "name": "DEMI MAKEUP MOISTURIZING AND PROTECTION SPF 50",
+  "tag": "KEM CHỐNG NẮNG",
+  "price_label": "LIÊN HỆ",
+  "short_description": "BLOCK 50 là kem chống nắng giúp bảo vệ da trước tác hại của tia UVB gây cháy nắng và tia UVA góp phần gây lão hóa da. Ứng dụng công nghệ phản xạ ánh sáng (Mirror Technology), sản phẩm đồng thời cung cấp độ ẩm cần thiết cho da trước khi tiếp xúc với ánh nắng mặt trời.",
+  "content": "<p>Công thức kết hợp các thành phần làm dịu da và chất chống oxy hóa tiên tiến, hỗ trợ bảo vệ da trước những tác động bất lợi từ ánh nắng và các gốc tự do. Các thành phần trong BLOCK 50 được phát triển đặc biệt để phù hợp với điều kiện khí hậu Israel, hướng đến khả năng bảo vệ và chăm sóc da khi tiếp xúc với ánh nắng mặt trời.</p>",
+  "application": "Bảo vệ da trước tia UVA và UVB: Hỗ trợ hạn chế tác hại của ánh nắng, giảm nguy cơ cháy nắng và lão hóa da do tia UV.Chăm sóc da hằng ngày: Phù hợp sử dụng trong routine buổi sáng, đặc biệt khi thường xuyên tiếp xúc với ánh nắng.",
+  "key_ingredient_title": "HỆ MÀNG LỌC UVA/UVB KẾT HỢP DƯỠNG ẨM\nVÀ HIỆU ỨNG MAKEUP TỰ NHIÊN",
+  "ingredients": "Aqua, Coco-Caprylate/Caprate, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Methoxycinnamate, Homosalate, Octocrylene, Ethylhexyl Salicylate, Ethylhexyl Triazone, Butyl Methoxydibenzoylmethane, Titanium Dioxide, Propylene Glycol, Cetyl Alcohol, Potassium Cetyl Phosphate, Dimethicone, CI 77491, Parfum, Aloe Vera Extract, Allantoin, Citric Acid, CI 77288.",
+  "how_to_use": "Thoa một lượng kem vừa đủ lên các vùng da tiếp xúc với ánh nắng và massage đến khi hấp thu hoàn toàn.\nThoa lại mỗi 2 giờ và sau khi đổ mồ hôi hoặc bơi lội.",
+  "gallery": [
+   "p/demi-g0.webp",
+   "p/demi-g1.webp",
+   "p/demi-g2.webp",
+   "p/demi-g3.webp",
+   "p/demi-g4.webp"
+  ],
+  "image_alt": "DEMI Makeup SPF 50, tuýp 80 ml",
+  "howto_image": "p/demi-howto.webp",
+  "before_image": "ba-demi-before.webp",
+  "after_image": "ba-demi-after.webp",
+  "banner_image": "p/demi-banner.webp",
+  "box_image": "p/demi-box.webp",
+  "faqs": [
+   [
+    "DEMI MAKEUP SPF 50 có màu gì?",
+    "Sản phẩm có sắc nâu khi thoa trên da, tạo hiệu ứng có màu nhẹ. Bạn nên thử một lượng nhỏ để xem sắc độ có phù hợp với tông da của mình không."
+   ],
+   [
+    "Đây có phải kem chống nắng không màu không?",
+    "Không. Đây là kem chống nắng có màu, khác với các sản phẩm chống nắng trong suốt."
+   ],
+   [
+    "Sản phẩm có chỉ số chống nắng bao nhiêu?",
+    "Tên sản phẩm ghi SPF 50. Hãng giới thiệu sản phẩm hỗ trợ bảo vệ da trước tia UVA và UVB."
+   ],
+   [
+    "Kem chống nắng màu nâu có thay thế kem nền được không?",
+    "Sản phẩm có sắc màu và hiệu ứng trang điểm nhẹ. Mức độ tiệp màu hoặc che phủ có thể khác nhau tùy tông da và lượng sử dụng; bạn nên thử trực tiếp trước khi dùng toàn mặt."
+   ],
+   [
+    "Nên thoa sản phẩm ở bước nào trong routine?",
+    "Thoa sau bước làm sạch và các sản phẩm chăm sóc da, trước khi tiếp xúc với ánh nắng. Hãng hướng dẫn dùng sản phẩm sau khi các bước dưỡng đã thẩm thấu."
+   ],
+   [
+    "Có thể dùng sản phẩm quanh mắt không?",
+    "Tránh để sản phẩm tiếp xúc trực tiếp với mắt. Hãng hướng dẫn không thoa các sản phẩm hoạt tính quanh vùng mắt."
+   ],
+   [
+    "Cần thoa lại kem chống nắng không?",
+    "Hãy thoa lại theo hướng dẫn trên bao bì, đặc biệt sau khi đổ mồ hôi nhiều, lau mặt hoặc tiếp xúc với nước."
+   ]
+  ],
+  "image": "card-demi.webp",
+  "story_image": "sticky-demi.webp",
+  "story_title": "BẢO VỆ DA\nTRONG ROUTINE MỖI NGÀY",
+  "story_text": "Tìm hiểu DEMI MAKEUP MOISTURIZING AND PROTECTION SPF 50 — sản phẩm chống nắng kết hợp hiệu ứng trang điểm, dành cho bước chăm sóc ban ngày.",
+  "tab_title": "Chống nắng trong routine hằng ngày",
+  "tab_text": "Tìm hiểu DEMI MAKEUP MOISTURIZING AND PROTECTION SPF 50 và cách sử dụng trong chăm sóc da ban ngày."
+ }
+]

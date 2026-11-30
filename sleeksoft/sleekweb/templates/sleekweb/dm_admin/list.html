@@ -1,0 +1,42 @@
+{% extends 'sleekweb/dm_admin/base.html' %}{% load dm_icons %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="top"><div class="ttl"><span class="tile tint">{% icon cfg.icon 26 %}</span>
+  <div><h1>{{ cfg.title }}</h1>{% if cfg.hint %}<p>{{ cfg.hint }}</p>{% endif %}</div></div>
+  <div class="tools">
+    {% if cfg.export %}<a class="btn ghost" href="{% url 'adm_export_subscribers' %}">{% icon "download" 16 %} Xuất file CSV</a>{% endif %}
+    {% if cfg.add %}<a class="btn" href="{% url 'adm_add' cfg.key %}">{% icon "plus" 17 2.2 %} Thêm mới</a>{% endif %}
+  </div></div>
+<div class="card">
+  <form class="bar" method="get">
+    {% if cfg.search %}<label class="field-ic">{% icon "search" 16 %}<input type="search" name="q" value="{{ q }}" placeholder="Tìm kiếm…"></label>{% endif %}
+    {% if cfg.filters %}<label class="field-ic">{% icon "filter" 15 %}<select name="f" onchange="this.form.submit()"><option value="">Tất cả</option>
+      {% for v, label in cfg.filters.1 %}<option value="{{ v }}" {% if fval == v %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+    {% if cfg.search %}<button class="btn sm ghost" type="submit">Tìm</button>{% endif %}
+    {% if q or fval %}<a class="btn sm view" href="{% url 'adm_list' cfg.key %}">{% icon "x" 14 %} Bỏ lọc</a>{% endif %}
+    <span class="count tint">{% icon cfg.icon 15 %}{{ page.paginator.count }} mục</span>
+  </form>
+  {% if rows %}
+  <div class="tbl-wrap"><table>
+    <thead><tr>{% for label, a in cfg.columns %}<th>{{ label }}</th>{% endfor %}<th style="text-align:right">Thao tác</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      {% for c in r.cells %}
+        {% if c.type == 'img' %}<td class="td-img">{% if c.value %}<a class="thumb-wrap" href="{{ c.value }}" target="_blank" rel="noopener" title="Bấm để mở ảnh gốc"><img class="thumb" src="{{ c.value }}" alt="" loading="lazy"><span class="thumb-zoom"><img src="{{ c.value }}" alt="" loading="lazy"></span></a>{% else %}<span class="thumb empty">{% icon "image" 22 %}</span>{% endif %}</td>
+        {% elif c.type == 'bool' %}<td>{% if c.value %}<span class="pill yes">{% icon "check" 13 2.4 %}Có</span>{% else %}<span class="pill no">{% icon "x" 13 2.2 %}Không</span>{% endif %}</td>
+        {% else %}<td class="t" title="{{ c.value }}">{% if forloop.first and cfg.edit %}<a class="name" href="{% url 'adm_edit' cfg.key r.obj.pk %}">{{ c.value|default:"—" }}</a>{% else %}{{ c.value|default:"—" }}{% endif %}</td>{% endif %}
+      {% endfor %}
+      <td><div class="acts">
+        {% if cfg.view_on_site %}<a class="btn sm view" href="{{ r.obj.get_absolute_url }}" target="_blank" rel="noopener" title="Xem trên website">{% icon "eye" 15 %} Xem</a>{% endif %}
+        {% if cfg.edit %}<a class="btn sm edit" href="{% url 'adm_edit' cfg.key r.obj.pk %}">{% icon "edit" 15 %} Sửa</a>{% endif %}
+        {% if r.deletable %}<form method="post" action="{% url 'adm_delete' cfg.key r.obj.pk %}" data-confirm="Xoá {{ cfg.title|lower }} này?" data-confirm-item="{{ r.obj }}" data-confirm-text="Mục này sẽ bị xoá vĩnh viễn và không thể khôi phục.">{% csrf_token %}<button class="btn sm danger" type="submit">{% icon "trash" 15 %} Xoá</button></form>{% endif %}
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if page.has_other_pages %}<div class="pager">
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q|urlencode }}&f={{ fval }}">‹</a>{% endif %}
+    {% for n in page.paginator.page_range %}{% if n == page.number %}<span class="cur">{{ n }}</span>{% else %}<a href="?page={{ n }}&q={{ q|urlencode }}&f={{ fval }}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q|urlencode }}&f={{ fval }}">›</a>{% endif %}
+  </div>{% endif %}
+  {% else %}<div class="empty"><span class="tile tint">{% icon cfg.icon 30 %}</span>Chưa có dữ liệu.{% if cfg.add %}<br><a href="{% url 'adm_add' cfg.key %}">+ Thêm mục đầu tiên</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

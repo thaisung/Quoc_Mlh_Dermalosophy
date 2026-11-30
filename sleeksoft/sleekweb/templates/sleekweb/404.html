@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Không tìm thấy trang · Dermalosophy Việt Nam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Be Vietnam Pro",system-ui,sans-serif;background:#fafafa;color:#000;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+.top{background:#1b1b1b;color:#fff;font-size:12px;letter-spacing:.02em;text-align:center;padding:11px 16px}
+header{display:flex;justify-content:center;padding:clamp(24px,4vw,38px) 16px;border-bottom:.5px solid rgba(0,0,0,.25);margin:0 max(16px,4.5vw)}
+header img{width:clamp(150px,18vw,223px);height:auto}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(48px,8vw,120px) max(16px,7.5vw)}
+.code{font-weight:500;font-size:clamp(96px,20vw,240px);line-height:1;color:rgba(0,0,0,.12);letter-spacing:-.02em}
+h1{font-weight:300;font-size:clamp(28px,4.4vw,48px);line-height:1.27;text-transform:uppercase;margin-top:clamp(8px,2vw,20px)}
+p{font-weight:300;font-size:clamp(15px,1.6vw,18px);line-height:1.5;max-width:560px;margin-top:16px;color:rgba(0,0,0,.65)}
+.act{display:flex;flex-wrap:wrap;gap:14px;margin-top:clamp(24px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 36px;border-radius:999px;font-weight:500;font-size:16px;border:1px solid #000;transition:background-color .25s,color .25s}
+.btn.dark{background:#000;color:#fff}
+.btn:hover{background:#000;color:#fff}
+.btn.dark:hover{background:#fff;color:#000}
+footer{background:#000;color:#fff;font-weight:300;font-size:14px;padding:22px max(16px,4.5vw);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="top">DERMALOSOPHY VIỆT NAM · KHÁM PHÁ THƯƠNG HIỆU</div>
+<header><a href="{% url 'dm_home' %}" aria-label="Dermalosophy trang chủ"><img src="{% static 'dermalosophy/assets/union.svg' %}" alt="dermalosophy ADVANCED COSMETICS"></a></header>
+<main>
+  <div class="code">404</div>
+  <h1>Không tìm thấy trang</h1>
+  <p>Trang bạn đang tìm có thể đã được đổi địa chỉ hoặc không còn tồn tại. Hãy quay về trang chủ hoặc khám phá các sản phẩm Dermalosophy.</p>
+  <div class="act">
+    <a class="btn dark" href="{% url 'dm_home' %}">VỀ TRANG CHỦ</a>
+    <a class="btn" href="{% url 'dm_san_pham' %}">XEM SẢN PHẨM</a>
+  </div>
+</main>
+<footer><span>© 2026 Dermalosophy. All rights reserved.</span><a href="{% url 'dm_lien_he' %}">LIÊN HỆ</a></footer>
+</body>
+</html>

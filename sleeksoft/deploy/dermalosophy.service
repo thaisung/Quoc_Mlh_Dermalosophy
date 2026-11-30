@@ -1,0 +1,29 @@
+# /etc/systemd/system/dermalosophy.service
+# Gunicorn RIÊNG của dự án Dermalosophy: venv riêng, thư mục riêng, socket riêng.
+# Sửa 3 đường dẫn bên dưới nếu bạn đặt dự án ở chỗ khác.
+[Unit]
+Description=Gunicorn - Dermalosophy
+Requires=dermalosophy.socket
+After=network.target postgresql.service
+
+[Service]
+User=sleekproject
+Group=www-data
+WorkingDirectory=/home/sleekproject/dermalosophy/sleeksoft
+# Không kế thừa biến môi trường của dự án khác: chỉ dùng .env trong WorkingDirectory
+Environment=DJANGO_SETTINGS_MODULE=dermalosophy.settings
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/sleekproject/dermalosophy/venv/bin/gunicorn \
+    --name dermalosophy \
+    --workers 3 \
+    --timeout 120 \
+    --bind unix:/run/dermalosophy.sock \
+    --access-logfile - \
+    --error-logfile - \
+    dermalosophy.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+SyslogIdentifier=dermalosophy
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+{% extends 'sleekweb/dm_admin/base.html' %}{% load dm_icons %}
+{% block title %}Tổng quan{% endblock %}
+{% block content %}
+<div class="top"><div class="ttl"><span class="tile tint">{% icon "dashboard" 26 %}</span>
+  <div><h1>Tổng quan</h1><p>Xin chào {{ request.user.full_name|default:request.user.username }}! Chọn một mục bên dưới hoặc ở menu trái để chỉnh nội dung website.</p></div></div>
+  <a class="btn ghost" href="{% url 'dm_home' %}" target="_blank" rel="noopener">{% icon "external" 16 %} Xem website</a></div>
+
+<div class="stats">
+  {% for s in stats %}<a class="card stat" href="{% url 'adm_list' s.key %}" style="--c:{{ s.color }}"><span class="tile tint">{% icon s.key 26 %}</span><div><b>{{ s.n }}</b><span>{{ s.label }}</span></div></a>{% endfor %}
+</div>
+
+<div class="short">
+  {% for s in shortcuts %}<a class="card" href="{% url 'adm_list' s.key %}" style="--c:{{ s.color }}"><span class="tile tint">{% icon s.key 21 %}</span><div><b>{{ s.title }}</b><span>{{ s.hint }}</span></div></a>{% endfor %}
+</div>
+
+<div class="two">
+  <div class="card" style="--c:#e11d48"><h2><span class="tile tint">{% icon "contacts" 17 %}</span>Liên hệ mới nhất <a href="{% url 'adm_list' 'contacts' %}">Xem tất cả {% icon "arrow-right" 14 %}</a></h2>
+    {% if contacts %}<table><tbody>{% for c in contacts %}
+      <tr><td><a class="name" href="{% url 'adm_edit' 'contacts' c.pk %}">{{ c.name }}</a> <span style="color:var(--mute)">· {{ c.org }}</span>
+        <div style="color:var(--mute);font-size:12.5px;margin-top:3px;display:flex;gap:6px;align-items:center">{% icon "calendar" 13 %}{{ c.created_at|date:"d/m/Y H:i" }}{% if c.topic %} · {{ c.topic }}{% endif %}</div></td>
+      <td style="text-align:right">{% if c.is_read %}<span class="pill yes">{% icon "check" 13 2.4 %}Đã xử lý</span>{% else %}<span class="pill new">{% icon "alert" 13 2.2 %}Mới</span>{% endif %}</td></tr>
+    {% endfor %}</tbody></table>{% else %}<div class="empty"><span class="tile tint">{% icon "contacts" 28 %}</span>Chưa có liên hệ nào.</div>{% endif %}
+  </div>
+  <div class="card" style="--c:#ea580c"><h2><span class="tile tint">{% icon "subscribers" 17 %}</span>Email đăng ký mới <a href="{% url 'adm_list' 'subscribers' %}">Xem tất cả {% icon "arrow-right" 14 %}</a></h2>
+    {% if subscribers %}<table><tbody>{% for s in subscribers %}
+      <tr><td style="display:flex;align-items:center;gap:8px">{% icon "mail" 15 %}{{ s.email }}</td><td style="text-align:right;color:var(--mute)">{{ s.created_at|date:"d/m/Y H:i" }}</td></tr>
+    {% endfor %}</tbody></table>{% else %}<div class="empty"><span class="tile tint">{% icon "subscribers" 28 %}</span>Chưa có email đăng ký.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
