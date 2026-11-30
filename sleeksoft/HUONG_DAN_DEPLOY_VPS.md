@@ -11,8 +11,8 @@ Quy ước trong file này (thay bằng giá trị thật của bạn):
 |---|---|---|
 | `IP-VPS` | Địa chỉ IP của VPS | `103.x.x.x` |
 | `sleekproject` | User Linux đang dùng trên VPS | (user hiện tại của bạn) |
-| `TEN-MIEN-CHINH.vn` | Tên miền chính, website hiển thị ở đây | `dermalosophy.vn` |
-| `TEN-MIEN-PHU.vn` | Tên miền phụ, tự chuyển về tên miền chính | `dermalosophy.com.vn` |
+| `dermalosophy.vn` | **Tên miền chính**, website hiển thị ở đây | |
+| `dermalosophy.com.vn` | **Tên miền phụ**, tự chuyển 301 về `https://dermalosophy.vn` | |
 | Thư mục dự án | `/home/sleekproject/dermalosophy/sleeksoft` | (chứa `manage.py`) |
 
 > **Vì sao tên miền phụ chuyển về tên miền chính?** Nếu 2 tên miền cùng hiển thị một nội dung, Google coi là trùng lặp và chia nhỏ điểm SEO. Chuyển hướng 301 dồn toàn bộ về 1 địa chỉ. Nếu bạn vẫn muốn cả 2 cùng hiển thị, xem mục 13.
@@ -31,10 +31,10 @@ Vào trang quản lý tên miền (nơi mua tên miền), tạo bản ghi cho **
 Kiểm tra (đợi vài phút đến vài giờ để DNS cập nhật):
 
 ```bash
-ping TEN-MIEN-CHINH.vn
-ping www.TEN-MIEN-CHINH.vn
-ping TEN-MIEN-PHU.vn
-ping www.TEN-MIEN-PHU.vn
+ping dermalosophy.vn
+ping www.dermalosophy.vn
+ping dermalosophy.com.vn
+ping www.dermalosophy.com.vn
 ```
 
 Cả 4 phải ra đúng `IP-VPS` trước khi làm bước HTTPS (mục 10).
@@ -64,7 +64,7 @@ Dự án Dermalosophy dùng các tên dưới đây. **Không được trùng** 
 | Service gunicorn | `dermalosophy.service`, `dermalosophy.socket` |
 | Socket | `/run/dermalosophy.sock` |
 | File nginx | `/etc/nginx/sites-available/dermalosophy` |
-| Tên miền | `TEN-MIEN-CHINH.vn`, `TEN-MIEN-PHU.vn` (+ `www`) |
+| Tên miền | `dermalosophy.vn`, `dermalosophy.com.vn` (+ `www`) |
 
 Nếu `python3 --version` thấp hơn 3.10, cài thêm Python 3.11 (Ubuntu): `sudo apt install python3.11 python3.11-venv`, rồi ở mục 4 dùng `python3.11` thay cho `python3`.
 
@@ -131,9 +131,9 @@ PROJECT_NAME=dermalosophy
 DEBUG=False
 SECRET_KEY=<chuoi-vua-tao, KHONG dung chung voi du an cu>
 
-ALLOWED_HOSTS=TEN-MIEN-CHINH.vn,www.TEN-MIEN-CHINH.vn,TEN-MIEN-PHU.vn,www.TEN-MIEN-PHU.vn
-CSRF_TRUSTED_ORIGINS=https://TEN-MIEN-CHINH.vn,https://www.TEN-MIEN-CHINH.vn
-DOMAIN=https://TEN-MIEN-CHINH.vn
+ALLOWED_HOSTS=dermalosophy.vn,www.dermalosophy.vn,dermalosophy.com.vn,www.dermalosophy.com.vn
+CSRF_TRUSTED_ORIGINS=https://dermalosophy.vn,https://www.dermalosophy.vn
+DOMAIN=https://dermalosophy.vn
 
 SECURE_COOKIES=False          # đổi True sau khi có HTTPS (mục 10)
 SECURE_SSL_REDIRECT=False     # đổi True sau khi có HTTPS
@@ -225,7 +225,7 @@ sudo systemctl status dermalosophy --no-pager      # phải thấy: active (runn
 Kiểm tra gunicorn trả lời (chưa qua nginx):
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" --unix-socket /run/dermalosophy.sock -H "Host: TEN-MIEN-CHINH.vn" http://localhost/
+curl -s -o /dev/null -w "%{http_code}\n" --unix-socket /run/dermalosophy.sock -H "Host: dermalosophy.vn" http://localhost/
 # kết quả mong đợi: 200
 ```
 
@@ -235,8 +235,6 @@ curl -s -o /dev/null -w "%{http_code}\n" --unix-socket /run/dermalosophy.sock -H
 
 ```bash
 sudo cp deploy/nginx-dermalosophy.conf /etc/nginx/sites-available/dermalosophy
-sudo sed -i 's/TEN-MIEN-CHINH.vn/dermalosophy.vn/g; s/TEN-MIEN-PHU.vn/dermalosophy.com.vn/g' /etc/nginx/sites-available/dermalosophy
-#                     ^ thay "dermalosophy.vn" và "dermalosophy.com.vn" bằng 2 tên miền thật của bạn
 sudo ln -s /etc/nginx/sites-available/dermalosophy /etc/nginx/sites-enabled/
 sudo nginx -t                    # phải báo: syntax is ok / test is successful
 sudo systemctl reload nginx
@@ -246,8 +244,8 @@ sudo ufw allow 'Nginx Full'      # nếu VPS bật tường lửa ufw
 `nginx -t` kiểm tra cả cấu hình của dự án cũ. Chỉ `reload` khi kết quả là "successful", để không làm gián đoạn dự án cũ.
 
 Kiểm tra trên trình duyệt:
-- `http://TEN-MIEN-CHINH.vn` → hiện website
-- `http://www.TEN-MIEN-CHINH.vn`, `http://TEN-MIEN-PHU.vn`, `http://www.TEN-MIEN-PHU.vn` → tự chuyển về `TEN-MIEN-CHINH.vn`
+- `http://dermalosophy.vn` → hiện website
+- `http://www.dermalosophy.vn`, `http://dermalosophy.com.vn`, `http://www.dermalosophy.com.vn` → tự chuyển về `dermalosophy.vn`
 - Website của **dự án cũ** vẫn chạy bình thường
 
 ---
@@ -259,13 +257,13 @@ Chỉ làm khi cả 4 tên ở mục 1 đã trỏ đúng IP:
 ```bash
 sudo apt install certbot python3-certbot-nginx     # nếu chưa có (dự án cũ có thể đã cài)
 sudo certbot --nginx \
-  -d TEN-MIEN-CHINH.vn -d www.TEN-MIEN-CHINH.vn \
-  -d TEN-MIEN-PHU.vn -d www.TEN-MIEN-PHU.vn
+  -d dermalosophy.vn -d www.dermalosophy.vn \
+  -d dermalosophy.com.vn -d www.dermalosophy.com.vn
 ```
 
 Khi certbot hỏi có chuyển HTTP sang HTTPS không, chọn **Redirect**.
 
-Sau khi `https://TEN-MIEN-CHINH.vn` chạy được, bật bảo mật trong `.env`:
+Sau khi `https://dermalosophy.vn` chạy được, bật bảo mật trong `.env`:
 
 ```ini
 SECURE_COOKIES=True
@@ -283,14 +281,14 @@ Vài ngày sau, khi chắc chắn HTTPS ổn định, đặt thêm `SECURE_HSTS_
 
 ## 11. Kiểm tra sau khi deploy
 
-- [ ] `https://TEN-MIEN-CHINH.vn` hiện trang chủ đầy đủ ảnh
-- [ ] 3 tên còn lại tự chuyển về `https://TEN-MIEN-CHINH.vn`
+- [ ] `https://dermalosophy.vn` hiện trang chủ đầy đủ ảnh
+- [ ] 3 tên còn lại tự chuyển về `https://dermalosophy.vn`
 - [ ] Mở trang Sản phẩm, 1 trang chi tiết sản phẩm, Kiến thức, Đối tác, Liên hệ
-- [ ] `https://TEN-MIEN-CHINH.vn/admin/login` đăng nhập được
+- [ ] `https://dermalosophy.vn/admin/login` đăng nhập được
 - [ ] Trong admin: sửa 1 sản phẩm, tải 1 ảnh PNG, bấm Lưu → thấy thông báo "Đã tự động tối ưu ... sang WebP"
 - [ ] Gửi thử form Liên hệ → có trong admin mục Liên hệ và có email báo về
 - [ ] Đăng ký email ở footer → có trong admin mục Email đăng ký
-- [ ] `https://TEN-MIEN-CHINH.vn/sitemap.xml` và `/robots.txt` mở được
+- [ ] `https://dermalosophy.vn/sitemap.xml` và `/robots.txt` mở được
 - [ ] **Website dự án cũ vẫn chạy bình thường**
 - [ ] Khai báo sitemap với Google Search Console cho tên miền chính
 
@@ -318,11 +316,11 @@ Không khuyến khích vì ảnh hưởng SEO. Nếu vẫn cần, sửa `/etc/ng
 1. Xoá khối `server { ... }` của tên miền phụ (khối có `return 301`).
 2. Ở khối tên miền chính, thêm tên miền phụ vào `server_name`, và xoá đoạn `if ($host = www...) {...}`:
    ```nginx
-   server_name TEN-MIEN-CHINH.vn www.TEN-MIEN-CHINH.vn TEN-MIEN-PHU.vn www.TEN-MIEN-PHU.vn;
+   server_name dermalosophy.vn www.dermalosophy.vn dermalosophy.com.vn www.dermalosophy.com.vn;
    ```
 3. Thêm tên miền phụ vào `CSRF_TRUSTED_ORIGINS` trong `.env`:
    ```ini
-   CSRF_TRUSTED_ORIGINS=https://TEN-MIEN-CHINH.vn,https://www.TEN-MIEN-CHINH.vn,https://TEN-MIEN-PHU.vn,https://www.TEN-MIEN-PHU.vn
+   CSRF_TRUSTED_ORIGINS=https://dermalosophy.vn,https://www.dermalosophy.vn,https://dermalosophy.com.vn,https://www.dermalosophy.com.vn
    ```
 4. `sudo nginx -t && sudo systemctl reload nginx && sudo systemctl restart dermalosophy`
 
