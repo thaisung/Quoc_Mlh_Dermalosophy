@@ -96,7 +96,7 @@ class SeoPage(models.Model):
 
 
 class Product(models.Model):
-    """Sản phẩm. Mỗi sản phẩm có trang chi tiết /san-pham/<slug> dựng theo thiết kế, nội dung lấy từ các trường dưới."""
+    """Sản phẩm. Mỗi sản phẩm có trang chi tiết /products/<slug> dựng theo thiết kế, nội dung lấy từ các trường dưới."""
     CATEGORIES = [('mun', 'Da dầu, dễ có mụn'), ('mau', 'Da không đều màu'), ('nang', 'Chống nắng'), ('khac', 'Khác')]
 
     # --- thông tin chung / thẻ sản phẩm
@@ -114,7 +114,7 @@ class Product(models.Model):
     # --- trang chi tiết
     contact_url = models.CharField(
         'Đường dẫn nút "LIÊN HỆ NGAY"', max_length=500, blank=True,
-        help_text='VD: https://zalo.me/0982762783 · https://shopee.vn/... · /lien-he · tel:0982762783. '
+        help_text='VD: https://zalo.me/0982762783 · https://shopee.vn/... · /contact · tel:0982762783. '
                   'Link ngoài tự mở tab mới. Để trống: cuộn xuống phần liên hệ cuối trang.')
     content = RichTextUploadingField('Mô tả sản phẩm', blank=True)
     how_to_use = models.TextField('Hướng dẫn sử dụng', blank=True, help_text='Mỗi dòng là một bước')

@@ -89,7 +89,7 @@ def _clean_contact_url(self):
         if '.' in v and ' ' not in v:      # gõ thiếu https:// -> tự thêm
             v = 'https://' + v
         else:
-            raise forms.ValidationError('Đường dẫn chưa hợp lệ. Ví dụ: https://zalo.me/0982762783 hoặc /lien-he')
+            raise forms.ValidationError('Đường dẫn chưa hợp lệ. Ví dụ: https://zalo.me/0982762783 hoặc /contact')
     return v
 
 

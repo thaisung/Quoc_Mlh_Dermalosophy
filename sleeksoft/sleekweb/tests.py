@@ -211,11 +211,11 @@ class AdminTests(Base):
         self.assertEqual(r['Location'], reverse('adm_dashboard'))
 
     def test_every_admin_page_opens(self):
-        pages = ['/admin/', '/admin/tai-khoan', '/admin/subscribers/export']
+        pages = ['/admin/', '/admin/account', '/admin/subscribers/export']
         for s in self.SECTIONS:
             pages.append(f'/admin/{s}/')
         for s in ['products', 'articles', 'partners', 'faqs']:
-            pages.append(f'/admin/{s}/them')
+            pages.append(f'/admin/{s}/add')
         for model, s in [(Product, 'products'), (Article, 'articles'), (SeoPage, 'seo')]:
             pages.append(f'/admin/{s}/{model.objects.first().pk}/')
         for url in pages:
@@ -230,24 +230,24 @@ class AdminTests(Base):
         self.assertNotContains(r, 'ACN BIO GEL')
 
     def test_crud_partner_and_faq(self):
-        r = self.a.post('/admin/partners/them', {'region': 'nam', 'city': 'TP.HCM', 'name': 'Clinic Đông', 'is_active': 'on', 'order': 0})
+        r = self.a.post('/admin/partners/add', {'region': 'nam', 'city': 'TP.HCM', 'name': 'Clinic Đông', 'is_active': 'on', 'order': 0})
         self.assertEqual(r.status_code, 302)
         p = Partner.objects.get(name='Clinic Đông')
         self.a.post(f'/admin/partners/{p.pk}/', {'region': 'nam', 'city': 'TP.HCM', 'name': 'Clinic Đông 2', 'order': 1})
         p.refresh_from_db()
         self.assertEqual(p.name, 'Clinic Đông 2')
         self.assertFalse(p.is_active)
-        self.a.post(f'/admin/partners/{p.pk}/xoa')
+        self.a.post(f'/admin/partners/{p.pk}/delete')
         self.assertFalse(Partner.objects.filter(pk=p.pk).exists())
         n = Faq.objects.count()
-        self.a.post('/admin/faqs/them', {'question': 'Hỏi?', 'answer': 'Đáp.', 'is_active': 'on', 'order': 9})
+        self.a.post('/admin/faqs/add', {'question': 'Hỏi?', 'answer': 'Đáp.', 'is_active': 'on', 'order': 9})
         self.assertEqual(Faq.objects.count(), n + 1)
 
     def test_delete_requires_post_and_singletons_protected(self):
         p = Product.objects.first()
-        self.assertEqual(self.a.get(f'/admin/products/{p.pk}/xoa').status_code, 405)
-        self.assertEqual(self.a.post(f'/admin/site/{SiteSetting.load().pk}/xoa').status_code, 404)
-        self.assertEqual(self.a.get('/admin/seo/them').status_code, 404)
+        self.assertEqual(self.a.get(f'/admin/products/{p.pk}/delete').status_code, 405)
+        self.assertEqual(self.a.post(f'/admin/site/{SiteSetting.load().pk}/delete').status_code, 404)
+        self.assertEqual(self.a.get('/admin/seo/add').status_code, 404)
         self.assertEqual(self.a.get('/admin/khong-co/').status_code, 404)
 
     def product_post_data(self, p, **kw):
@@ -270,7 +270,7 @@ class AdminTests(Base):
                 'images-1-order': 1, 'images-2-order': 2,      # dòng trống có số thứ tự -> phải được bỏ qua
                 'faqs-TOTAL_FORMS': 2, 'faqs-INITIAL_FORMS': 0, 'faqs-MIN_NUM_FORMS': 0, 'faqs-MAX_NUM_FORMS': 1000,
                 'faqs-0-question': 'Dùng thế nào?', 'faqs-0-answer': 'Như hướng dẫn.', 'faqs-0-order': 0, 'faqs-1-order': 1}
-        r = self.a.post('/admin/products/them', data, follow=True)
+        r = self.a.post('/admin/products/add', data, follow=True)
         self.assertEqual(r.status_code, 200)
         p = Product.objects.get(name='Serum Đặc Biệt')
         self.assertEqual(p.slug, 'serum-dac-biet')
@@ -322,7 +322,7 @@ class AdminTests(Base):
         self.assertIn('x@y.vn', r.content.decode('utf-8-sig'))
 
     def test_account_change_password(self):
-        r = self.a.post('/admin/tai-khoan', {'save_password': '1', 'old_password': 'MatKhau#2026',
+        r = self.a.post('/admin/account', {'save_password': '1', 'old_password': 'MatKhau#2026',
                                              'new_password1': 'MoiMatKhau#99', 'new_password2': 'MoiMatKhau#99'})
         self.assertEqual(r.status_code, 302)
         self.admin.refresh_from_db()
@@ -376,7 +376,7 @@ class ServiceEndTests(Base):
         self.assertEqual(r['Retry-After'], '86400')
         self.assertContains(r, 'Tạm ngưng hoạt động', status_code=503)
         self.assertNotContains(r, 'thanh toán', status_code=503)      # người xem không thấy lý do
-        for url in ['/san-pham', '/api/newsletter', '/admin/login']:
+        for url in ['/products', '/api/newsletter', '/admin/login']:
             self.assertEqual(c.get(url).status_code, 503, url)
         r = c.get('/admin/')
         self.assertContains(r, 'chưa hoàn tất thanh toán', status_code=503)
@@ -412,3 +412,22 @@ class DomainTests(Base):
         from django.template.loader import render_to_string
         self.assertIn('Website đang bảo trì', render_to_string('sleekweb/maintenance.html'))
         self.assertIn('Trang không còn tồn tại', render_to_string('sleekweb/410.html'))
+
+
+class EnglishUrlTests(Base):
+    def test_new_urls(self):
+        for url in ['/products', '/knowledge', '/about', '/partners', '/contact', '/legal', '/privacy-policy']:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        p = Product.objects.first()
+        self.assertTrue(p.get_absolute_url().startswith('/products/'))
+        self.assertTrue(Article.objects.first().get_absolute_url().startswith('/knowledge/'))
+
+    def test_old_vietnamese_urls_redirect_301(self):
+        p = Product.objects.first()
+        for old, new in [('/san-pham', '/products'), (f'/san-pham/{p.slug}', f'/products/{p.slug}'),
+                         ('/kien-thuc', '/knowledge'), ('/ve-dermalosophy', '/about'), ('/doi-tac', '/partners'),
+                         ('/lien-he', '/contact'), ('/thong-tin-phap-ly', '/legal'),
+                         ('/chinh-sach-bao-mat', '/privacy-policy'), ('/san-pham?q=gel', '/products?q=gel')]:
+            r = self.client.get(old)
+            self.assertEqual(r.status_code, 301, old)
+            self.assertEqual(r['Location'], new, old)
