@@ -72,3 +72,21 @@
   window.addEventListener('resize',function(){boxes.forEach(fit);});
 })();
 </script>
+<script>
+/* Đồng nhất tốc độ mọi dải chữ/logo chạy ngang: thời gian 1 vòng = quãng đường / tốc độ.
+   Tốc độ ~50px/giây ở màn 1920, nhỏ dần theo màn hình (tối thiểu 36px/giây trên điện thoại). */
+(function(){
+  var FIXED={'marq':2072,'pmq-in':607};          // các dải chạy một khoảng cố định (px theo thiết kế)
+  function tune(){
+    var speed=Math.max(36,Math.min(50,innerWidth*0.026));
+    document.querySelectorAll('.marq,.pmq-in,.mq-in,.m-marq,.mp-mq-in').forEach(function(el){
+      var w=el.offsetWidth;if(!w)return;           // đang ẩn (bản mobile/desktop còn lại)
+      var scale=el.getBoundingClientRect().width/w||1,dist=w/2;
+      for(var k in FIXED)if(el.classList.contains(k))dist=FIXED[k];
+      el.style.animationDuration=(dist*scale/speed).toFixed(2)+'s';
+    });
+  }
+  var t;window.addEventListener('load',tune);
+  window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(tune,200);});
+})();
+</script>
