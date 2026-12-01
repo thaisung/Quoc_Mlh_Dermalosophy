@@ -298,6 +298,10 @@ img{max-width:100%;display:block}
 .pt-none{margin:0;font-size:16px;color:var(--g)}
 @media (max-width:1199.98px){.pt-h{font-size:clamp(44px,11vw,80px)}.pt-grid{grid-template-columns:repeat(2,1fr);gap:16px}.pt{padding:24px}.pt-bar{padding-top:32px}}
 @media (max-width:640px){.pt-grid{grid-template-columns:1fr}.pt-head{margin-bottom:28px;padding-bottom:20px;flex-direction:column;align-items:flex-start;gap:10px}.pt-h{white-space:nowrap}.pt-q{width:100%}}
+
+/* logo header: canh với menu trên máy tính, canh giữa trên điện thoại */
+.hd-logo{align-self:flex-start;margin-top:43px}
+@media (max-width:1199.98px){.hd-logo{align-self:center;margin-top:0}}
 </style>
 {% include "sleekweb/_favicon.html" %}
 </head>
@@ -305,7 +309,7 @@ img{max-width:100%;display:block}
 <div class="pg" id="pg">
 <a class="tb" href="{% url "dm_ve_dermalosophy" %}">{{ site.topbar_text }} <img src="{% static "dermalosophy/assets/svg.svg" %}" alt="" width="15" height="11"></a>
 <header class="hd" id="hd"><div class="wrap hd-in">
-  <a class="hd-logo" href="{% url "dm_home" %}" aria-label="Dermalosophy trang chủ" style="align-self:flex-start;margin-top:43px"><img src="{% static "dermalosophy/assets/union.svg" %}" alt="dermalosophy ADVANCED COSMETICS"></a>
+  <a class="hd-logo" href="{% url "dm_home" %}" aria-label="Dermalosophy trang chủ"><img src="{% static "dermalosophy/assets/union.svg" %}" alt="dermalosophy ADVANCED COSMETICS"></a>
   <nav class="hd-nav" aria-label="Menu chính"><a href="{% url "dm_home" %}">Trang chủ</a><a href="{% url "dm_san_pham" %}">Sản phẩm</a><a href="{% url "dm_kien_thuc" %}">Kiến thức làn da</a><a href="{% url "dm_ve_dermalosophy" %}" aria-current="page">Về Dermalosophy</a><a href="{% url "dm_doi_tac" %}">Danh sách đối tác</a><a href="{% url "dm_lien_he" %}">Liên hệ</a></nav>
   <div class="hd-ic">
     <div class="sbox"><form class="srch" role="search"><input type="search" placeholder="Search" aria-label="Tìm kiếm sản phẩm" autocomplete="off"></form><button class="s-trig" type="button" aria-label="Tìm kiếm" aria-expanded="false"><img src="{% static "dermalosophy/assets/detailsmodaldetailsslotbuttondialogsearchsvg.svg" %}" alt=""></button></div>
