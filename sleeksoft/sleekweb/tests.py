@@ -508,3 +508,11 @@ class LoginMessageTests(Base):
             self.post('admin_test', 'sai')
         self.assertEqual(self.post('admin_test', 'MatKhau#2026').status_code, 302)
         self.assertIsNone(self.guard.get('fail:1.2.3.4'))
+
+    def test_broken_counter_never_breaks_login(self):
+        from unittest import mock
+        with mock.patch.object(self.guard, 'get', side_effect=PermissionError), \
+             mock.patch.object(self.guard, 'set', side_effect=PermissionError), \
+             self.assertLogs('sleekweb.views.admin.dm_admin', 'ERROR'):
+            self.assertIn('Mật khẩu không đúng.', self.post('admin_test', 'sai').content.decode())
+            self.assertEqual(self.post('admin_test', 'MatKhau#2026').status_code, 302)

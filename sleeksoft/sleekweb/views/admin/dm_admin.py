@@ -1,5 +1,6 @@
 """Trang quản trị Dermalosophy."""
 import csv
+import logging
 from functools import wraps
 
 from django.contrib import messages
@@ -133,6 +134,29 @@ LOGIN_MAX_FAILS = 5            # sai liên tiếp quá số lần này thì tạ
 LOGIN_LOCK_SECONDS = 15 * 60
 
 
+class _Guard:
+    """Bộ đếm số lần đăng nhập sai. Nếu bộ nhớ đếm lỗi (VD sai quyền thư mục) thì bỏ qua, không làm hỏng đăng nhập."""
+
+    def __init__(self, ip):
+        self.key = f'fail:{ip}'
+
+    def _do(self, fn, *a, default=None):
+        try:
+            return fn(*a)
+        except Exception:                      # noqa: BLE001
+            logging.getLogger(__name__).exception('Bộ đếm đăng nhập sai bị lỗi')
+            return default
+
+    def get(self):
+        return self._do(caches['login'].get, self.key, 0, default=0) or 0
+
+    def set(self, n):
+        self._do(caches['login'].set, self.key, n, LOGIN_LOCK_SECONDS)
+
+    def clear(self):
+        self._do(caches['login'].delete, self.key)
+
+
 def _client_ip(request):
     # nginx gửi IP thật qua X-Real-IP (Django chỉ nhận kết nối từ nginx qua socket nội bộ)
     return (request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR') or '?').strip()
@@ -145,9 +169,9 @@ def adm_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect(nxt or 'adm_dashboard')
     error, error_field = '', ''
-    guard, key = caches['login'], f'fail:{_client_ip(request)}'
+    guard = _Guard(_client_ip(request))
     if request.method == 'POST':
-        fails = guard.get(key, 0)
+        fails = guard.get()
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
         if fails >= LOGIN_MAX_FAILS:
@@ -163,7 +187,7 @@ def adm_login(request):
                 else:
                     error, error_field = 'Mật khẩu không đúng.', 'password'
                 fails += 1
-                guard.set(key, fails, LOGIN_LOCK_SECONDS)
+                guard.set(fails)
                 left = LOGIN_MAX_FAILS - fails
                 if left <= 0:
                     error += f' Đăng nhập tạm khoá {LOGIN_LOCK_SECONDS // 60} phút.'
@@ -172,7 +196,7 @@ def adm_login(request):
             elif not user.is_staff:
                 error, error_field = 'Tài khoản này không có quyền quản trị.', 'username'
             else:
-                guard.delete(key)
+                guard.clear()
                 login(request, user)
                 # Ghi nhớ đăng nhập: giữ phiên 30 ngày; không tick thì hết phiên khi đóng trình duyệt
                 request.session.set_expiry(REMEMBER_SECONDS if request.POST.get('remember') else 0)
