@@ -466,6 +466,9 @@ class BreadcrumbTests(Base):
         self.assertIn(p.name, self.crumbs(p.get_absolute_url())[0][0])
 
 
+from sleekweb.views.admin.dm_admin import LOGIN_MAX_FAILS  # noqa: E402
+
+
 class LoginMessageTests(Base):
     """Đăng nhập admin báo rõ sai tên hay sai mật khẩu, và tạm khoá khi sai quá nhiều lần."""
 
@@ -482,6 +485,7 @@ class LoginMessageTests(Base):
     def test_specific_messages(self):
         html = self.post('khong_co_ai', 'x').content.decode()
         self.assertIn('Tên đăng nhập không tồn tại.', html)
+        self.assertIn(f'Còn {LOGIN_MAX_FAILS - 1} lần thử.', html)       # lần sai nào cũng báo số lần còn lại
         html = self.post('admin_test', 'sai').content.decode()
         self.assertIn('Mật khẩu không đúng.', html)
         self.assertIn('inp bad', html)
@@ -495,7 +499,7 @@ class LoginMessageTests(Base):
         self.assertIn('đã bị vô hiệu hoá', self.post('nghiviec', 'MatKhau#2026').content.decode())
 
     def test_lockout_after_too_many_fails(self):
-        for i in range(5):
+        for i in range(LOGIN_MAX_FAILS):
             html = self.post('admin_test', f'sai{i}').content.decode()
         self.assertIn('tạm khoá', html)
         r = self.post('admin_test', 'MatKhau#2026')          # đúng mật khẩu nhưng đang bị khoá

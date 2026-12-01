@@ -130,7 +130,7 @@ def _cell(obj, attr):
 
 
 # ---------------------------------------------------------------- đăng nhập
-LOGIN_MAX_FAILS = 5            # sai liên tiếp quá số lần này thì tạm khoá đăng nhập (theo địa chỉ IP)
+LOGIN_MAX_FAILS = 10           # sai liên tiếp quá số lần này thì tạm khoá đăng nhập (theo địa chỉ IP)
 LOGIN_LOCK_SECONDS = 15 * 60
 
 
@@ -191,7 +191,7 @@ def adm_login(request):
                 left = LOGIN_MAX_FAILS - fails
                 if left <= 0:
                     error += f' Đăng nhập tạm khoá {LOGIN_LOCK_SECONDS // 60} phút.'
-                elif left <= 2:
+                else:
                     error += f' Còn {left} lần thử.'
             elif not user.is_staff:
                 error, error_field = 'Tài khoản này không có quyền quản trị.', 'username'
