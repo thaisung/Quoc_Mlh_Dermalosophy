@@ -4,7 +4,7 @@ from .models import SeoPage, SiteSetting
 
 
 def site_base():
-    """Địa chỉ gốc của tên miền chính (VD https://dermalosophy.vn), lấy từ DOMAIN trong .env."""
+    """Địa chỉ gốc của tên miền chính (VD https://dermalosophy.com.vn), lấy từ DOMAIN trong .env."""
     d = (getattr(settings, 'DOMAIN', '') or '').rstrip('/')
     return d if d.startswith(('http://', 'https://')) else ''
 

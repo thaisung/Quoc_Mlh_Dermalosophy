@@ -399,14 +399,14 @@ class ServiceEndTests(Base):
 
 
 class DomainTests(Base):
-    @override_settings(DOMAIN='https://dermalosophy.vn')
+    @override_settings(DOMAIN='https://dermalosophy.com.vn')
     def test_canonical_and_robots_use_main_domain(self):
         p = Product.objects.first()
         for url in ['/', reverse('dm_san_pham'), p.get_absolute_url(), Article.objects.first().get_absolute_url()]:
-            html = self.client.get(url, HTTP_HOST='dermalosophy.com.vn').content.decode()
-            self.assertIn(f'<link rel="canonical" href="https://dermalosophy.vn{url}">', html)
+            html = self.client.get(url, HTTP_HOST='dermalosophy.vn').content.decode()
+            self.assertIn(f'<link rel="canonical" href="https://dermalosophy.com.vn{url}">', html)
         r = self.client.get('/robots.txt')
-        self.assertIn('Sitemap: https://dermalosophy.vn/sitemap.xml', r.content.decode())
+        self.assertIn('Sitemap: https://dermalosophy.com.vn/sitemap.xml', r.content.decode())
 
     def test_maintenance_and_410_pages_render(self):
         from django.template.loader import render_to_string
