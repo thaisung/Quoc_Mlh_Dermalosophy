@@ -431,3 +431,36 @@ class EnglishUrlTests(Base):
             r = self.client.get(old)
             self.assertEqual(r.status_code, 301, old)
             self.assertEqual(r['Location'], new, old)
+
+
+class BreadcrumbTests(Base):
+    """Mọi trang (trừ trang chủ) có dòng "Trang chủ / ..." bấm được + 1 khối BreadcrumbList cho Google."""
+
+    def crumbs(self, url):
+        html = self.assert_page_ok(url)
+        navs = re.findall(r'<nav class="crumb[^"]*" aria-label="Breadcrumb">(.*?)</nav>', html)
+        lds = re.findall(r'<script type="application/ld\+json">(\{"@context": "https://schema.org", '
+                         r'"@type": "BreadcrumbList".*?)</script>', html)
+        return navs, lds
+
+    def test_home_has_none(self):
+        self.assertEqual(self.crumbs('/'), ([], []))
+
+    def test_every_subpage(self):
+        p, a = Product.objects.first(), Article.objects.first()
+        cases = {'/products': ['/', '/products'], '/knowledge': ['/', '/knowledge'], '/about': ['/', '/about'],
+                 '/partners': ['/', '/partners'], '/contact': ['/', '/contact'], '/legal': ['/', '/legal'],
+                 '/privacy-policy': ['/', '/privacy-policy'],
+                 p.get_absolute_url(): ['/', '/products', p.get_absolute_url()],
+                 a.get_absolute_url(): ['/', '/knowledge', a.get_absolute_url()]}
+        for url, chain in cases.items():
+            navs, lds = self.crumbs(url)
+            self.assertTrue(navs, url)
+            self.assertEqual(len(lds), 1, f'{url}: phải có đúng 1 BreadcrumbList')
+            self.assertEqual(re.findall(r'href="([^"]+)"', navs[0]), chain, url)   # mục nào cũng là link
+            data = json.loads(lds[0])
+            self.assertEqual([i['item'].split('://', 1)[1].split('/', 1)[1] for i in data['itemListElement']],
+                             [c.lstrip('/') for c in chain], url)
+            self.assertIn('aria-current="page"', navs[0])
+        self.assertIn(a.title, self.crumbs(a.get_absolute_url())[0][0])
+        self.assertIn(p.name, self.crumbs(p.get_absolute_url())[0][0])

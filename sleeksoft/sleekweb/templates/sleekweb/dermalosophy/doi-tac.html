@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static dm_seo %}<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -321,7 +321,7 @@ img{max-width:100%;display:block}
 </header>
 <main>
 
-<section class="wrap ph"><p class="crumb"><a href="{% url "dm_home" %}">Trang chủ</a> / Danh sách đối tác</p>
+<section class="wrap ph">{% dm_crumbs "Danh sách đối tác" %}
   <div class="ph-grid"><h1 class="h-xl">Danh sách đối tác<b>Dermalosophy</b></h1>
   <p class="lead" style="margin:0">Sản phẩm Dermalosophy được phân phối qua hệ thống clinic và cơ sở chăm sóc da chuyên nghiệp. Tìm đối tác gần bạn theo khu vực Miền Bắc và Miền Nam.</p></div>
 </section>

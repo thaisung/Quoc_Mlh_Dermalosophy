@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static dm_seo %}<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -321,7 +321,7 @@ img{max-width:100%;display:block}
 </header>
 <main>
 
-<section class="wrap ph"><p class="crumb"><a href="{% url "dm_home" %}">Trang chủ</a> / Liên hệ</p>
+<section class="wrap ph">{% dm_crumbs "Liên hệ" %}
   <div class="ph-grid"><h1 class="h-xl">Liên hệ<b>Dermalosophy Việt Nam</b></h1>
   <p class="lead" style="margin:0">Gửi câu hỏi về sản phẩm hoặc thông tin dành cho clinic. Clinic cần tìm hiểu thông tin hợp tác có thể để lại thông tin, Cosbeauty sẽ liên hệ lại.</p></div>
 </section>
