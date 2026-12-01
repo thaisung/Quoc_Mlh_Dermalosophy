@@ -3,7 +3,8 @@ import csv
 from functools import wraps
 
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
+from django.core.cache import caches
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.db.models.fields.files import FieldFile
@@ -128,27 +129,56 @@ def _cell(obj, attr):
 
 
 # ---------------------------------------------------------------- đăng nhập
+LOGIN_MAX_FAILS = 5            # sai liên tiếp quá số lần này thì tạm khoá đăng nhập (theo địa chỉ IP)
+LOGIN_LOCK_SECONDS = 15 * 60
+
+
+def _client_ip(request):
+    # nginx gửi IP thật qua X-Real-IP (Django chỉ nhận kết nối từ nginx qua socket nội bộ)
+    return (request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR') or '?').strip()
+
+
 def adm_login(request):
     nxt = request.GET.get('next') or request.POST.get('next') or ''
     if not url_has_allowed_host_and_scheme(nxt, {request.get_host()}):
         nxt = ''
     if request.user.is_authenticated and request.user.is_staff:
         return redirect(nxt or 'adm_dashboard')
-    error = ''
+    error, error_field = '', ''
+    guard, key = caches['login'], f'fail:{_client_ip(request)}'
     if request.method == 'POST':
-        user = authenticate(request, username=request.POST.get('username', '').strip(),
-                            password=request.POST.get('password', ''))
-        if user is None:
-            error = 'Tên đăng nhập hoặc mật khẩu không đúng.'
-        elif not user.is_staff:
-            error = 'Tài khoản này không có quyền quản trị.'
+        fails = guard.get(key, 0)
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        if fails >= LOGIN_MAX_FAILS:
+            error = f'Bạn đã nhập sai quá {LOGIN_MAX_FAILS} lần. Vui lòng thử lại sau {LOGIN_LOCK_SECONDS // 60} phút.'
         else:
-            login(request, user)
-            # Ghi nhớ đăng nhập: giữ phiên 30 ngày; không tick thì hết phiên khi đóng trình duyệt
-            request.session.set_expiry(REMEMBER_SECONDS if request.POST.get('remember') else 0)
-            return redirect(nxt or 'adm_dashboard')
+            user = authenticate(request, username=username, password=password)
+            if user is None:
+                found = get_user_model().objects.filter(username__iexact=username).first() if username else None
+                if found is None:
+                    error, error_field = 'Tên đăng nhập không tồn tại.', 'username'
+                elif not found.is_active and found.check_password(password):
+                    error, error_field = 'Tài khoản này đã bị vô hiệu hoá.', 'username'
+                else:
+                    error, error_field = 'Mật khẩu không đúng.', 'password'
+                fails += 1
+                guard.set(key, fails, LOGIN_LOCK_SECONDS)
+                left = LOGIN_MAX_FAILS - fails
+                if left <= 0:
+                    error += f' Đăng nhập tạm khoá {LOGIN_LOCK_SECONDS // 60} phút.'
+                elif left <= 2:
+                    error += f' Còn {left} lần thử.'
+            elif not user.is_staff:
+                error, error_field = 'Tài khoản này không có quyền quản trị.', 'username'
+            else:
+                guard.delete(key)
+                login(request, user)
+                # Ghi nhớ đăng nhập: giữ phiên 30 ngày; không tick thì hết phiên khi đóng trình duyệt
+                request.session.set_expiry(REMEMBER_SECONDS if request.POST.get('remember') else 0)
+                return redirect(nxt or 'adm_dashboard')
     return render(request, TPL + 'login.html', {
-        'error': error, 'next': nxt,
+        'error': error, 'error_field': error_field, 'next': nxt,
         'username': request.POST.get('username', ''),
         'remember': request.method != 'POST' or bool(request.POST.get('remember')),
     })

@@ -46,6 +46,8 @@ a.back{margin-top:28px;color:rgba(0,0,0,.55);font-size:14px;text-decoration:none
 .eye[aria-pressed="true"] .off{display:grid}
 .eye .on{display:grid}
 input::-ms-reveal,input::-ms-clear{display:none}
+.inp.bad input{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+.inp.bad .ic{color:#ef4444}
 </style>
 {% include "sleekweb/_favicon.html" %}
 </head>
@@ -57,8 +59,8 @@ input::-ms-reveal,input::-ms-clear{display:none}
   <p class="sub">Đăng nhập để quản lý nội dung Dermalosophy Việt Nam.</p>
   <form method="post">{% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
-    <label for="u">Tên đăng nhập</label><div class="inp">{% icon "user" 18 %}<input id="u" name="username" value="{{ username }}" autocomplete="username" required autofocus></div>
-    <label for="p">Mật khẩu</label><div class="inp">{% icon "lock" 18 %}<input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu"><span class="on">{% icon "eye" 19 %}</span><span class="off">{% icon "eye-off" 19 %}</span></button></div>
+    <label for="u">Tên đăng nhập</label><div class="inp{% if error_field == 'username' %} bad{% endif %}">{% icon "user" 18 %}<input id="u" name="username" value="{{ username }}" autocomplete="username" required{% if error_field != 'password' %} autofocus{% endif %}{% if error_field == 'username' %} aria-invalid="true"{% endif %}></div>
+    <label for="p">Mật khẩu</label><div class="inp{% if error_field == 'password' %} bad{% endif %}">{% icon "lock" 18 %}<input id="p" name="password" type="password" autocomplete="current-password" required{% if error_field == 'password' %} autofocus aria-invalid="true"{% endif %}><button type="button" class="eye" id="eye" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu"><span class="on">{% icon "eye" 19 %}</span><span class="off">{% icon "eye-off" 19 %}</span></button></div>
     <label class="remember"><input type="checkbox" name="remember" value="1"{% if remember %} checked{% endif %}><span class="tick">{% icon "check" 14 3 %}</span>Ghi nhớ đăng nhập <small>(30 ngày)</small></label>
     {% if error %}<div class="err">{% icon "alert" 18 %}{{ error }}</div>{% endif %}
     <button type="submit">{% icon "logout" 18 %} ĐĂNG NHẬP</button>

@@ -215,6 +215,14 @@ MEDIA_ROOT = env('MEDIA_ROOT', default=str(BASE_DIR / 'upload'))
 
 # Cookie mang tên riêng -> đăng nhập admin dự án này không đá văng phiên của dự án kia
 SESSION_COOKIE_NAME = f'{PROJECT_NAME}_sessionid'
+
+# Bộ nhớ đếm số lần đăng nhập admin sai: lưu ra file để 3 tiến trình gunicorn dùng chung
+import tempfile
+CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    'login': {'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+              'LOCATION': os.path.join(tempfile.gettempdir(), f'{PROJECT_NAME}_login_guard')},
+}
 CSRF_COOKIE_NAME = f'{PROJECT_NAME}_csrftoken'
 
 # Chạy sau nginx (HTTPS kết thúc ở nginx)

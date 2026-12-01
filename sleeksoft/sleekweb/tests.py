@@ -464,3 +464,47 @@ class BreadcrumbTests(Base):
             self.assertIn('aria-current="page"', navs[0])
         self.assertIn(a.title, self.crumbs(a.get_absolute_url())[0][0])
         self.assertIn(p.name, self.crumbs(p.get_absolute_url())[0][0])
+
+
+class LoginMessageTests(Base):
+    """Đăng nhập admin báo rõ sai tên hay sai mật khẩu, và tạm khoá khi sai quá nhiều lần."""
+
+    def setUp(self):
+        super().setUp()
+        from django.core.cache import caches
+        self.guard = caches['login']
+        self.guard.clear()
+        self.addCleanup(self.guard.clear)
+
+    def post(self, u, p, ip='1.2.3.4'):
+        return self.client_class().post(reverse('adm_login'), {'username': u, 'password': p}, HTTP_X_REAL_IP=ip)
+
+    def test_specific_messages(self):
+        html = self.post('khong_co_ai', 'x').content.decode()
+        self.assertIn('Tên đăng nhập không tồn tại.', html)
+        html = self.post('admin_test', 'sai').content.decode()
+        self.assertIn('Mật khẩu không đúng.', html)
+        self.assertIn('inp bad', html)
+        self.assertEqual(self.post('admin_test', 'MatKhau#2026').status_code, 302)
+
+    def test_inactive_and_non_staff(self):
+        U = get_user_model()
+        U.objects.create_user('nhanvien', password='MatKhau#2026')
+        self.assertIn('không có quyền quản trị', self.post('nhanvien', 'MatKhau#2026').content.decode())
+        U.objects.create_user('nghiviec', password='MatKhau#2026', is_staff=True, is_active=False)
+        self.assertIn('đã bị vô hiệu hoá', self.post('nghiviec', 'MatKhau#2026').content.decode())
+
+    def test_lockout_after_too_many_fails(self):
+        for i in range(5):
+            html = self.post('admin_test', f'sai{i}').content.decode()
+        self.assertIn('tạm khoá', html)
+        r = self.post('admin_test', 'MatKhau#2026')          # đúng mật khẩu nhưng đang bị khoá
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('Vui lòng thử lại sau', r.content.decode())
+        self.assertEqual(self.post('admin_test', 'MatKhau#2026', ip='5.6.7.8').status_code, 302)  # IP khác không ảnh hưởng
+
+    def test_success_resets_counter(self):
+        for i in range(3):
+            self.post('admin_test', 'sai')
+        self.assertEqual(self.post('admin_test', 'MatKhau#2026').status_code, 302)
+        self.assertIsNone(self.guard.get('fail:1.2.3.4'))
