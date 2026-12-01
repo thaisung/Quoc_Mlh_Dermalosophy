@@ -41,3 +41,34 @@
   },true);
 })();
 </script>
+<style>
+/* Ô tìm kiếm trên điện thoại: nền trắng, ẩn logo khi mở, tự giãn vừa khoảng trống bên trái kính lúp */
+@media (max-width:1199.98px){
+  .hd-logo,.m-logo{transition:opacity .2s ease}
+  .hd-in:has(.sbox.open) .hd-logo,
+  .m-nav:has(.m-s.open) .m-logo,
+  .m-fix:has(.m-s.open) .m-logo{opacity:0;pointer-events:none}
+  .sbox.open .srch,.m-s.open .srch{background:#fff!important;border-color:rgba(0,0,0,.18)!important;
+    box-shadow:0 6px 18px rgba(0,0,0,.08);transition:width .3s cubic-bezier(.2,.7,.2,1),opacity .2s ease!important}
+  .srch input{font-size:16px!important}          /* iPhone không tự phóng to khi gõ */
+}
+</style>
+<script>
+/* Giãn ô tìm kiếm (điện thoại) từ mép trái phần đầu trang tới icon kính lúp, không đè lên icon khác */
+(function(){
+  var MOBILE=window.matchMedia('(max-width:1199.98px)');
+  function fit(box){
+    var srch=box.querySelector('.srch'),trig=box.querySelector('.s-trig');if(!srch||!trig)return;
+    if(!MOBILE.matches||!box.classList.contains('open')){srch.style.width='';return;}
+    var bar=box.closest('.hd-in,.m-nav,.m-fix')||document.body,
+        logo=bar.querySelector('.hd-logo,.m-logo'),
+        left=(logo||bar).getBoundingClientRect().left,
+        right=trig.getBoundingClientRect().right;
+    srch.style.width=Math.max(160,Math.round(right-left+6))+'px';
+  }
+  var boxes=document.querySelectorAll('.sbox,.m-s');
+  var mo=new MutationObserver(function(list){list.forEach(function(m){fit(m.target);});});
+  boxes.forEach(function(b){mo.observe(b,{attributes:true,attributeFilter:['class']});});
+  window.addEventListener('resize',function(){boxes.forEach(fit);});
+})();
+</script>
