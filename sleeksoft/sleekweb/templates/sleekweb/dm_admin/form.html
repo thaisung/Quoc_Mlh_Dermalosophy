@@ -65,6 +65,17 @@
 .sb-dirty[hidden]{display:none}
 .sb-hint{font-size:12px;color:var(--mute)}
 .sb-del{margin-left:auto}
+/* đối tác: logo vuông bên trái, thông tin bên phải */
+.form-partners .ip-img{max-height:240px}
+@media (min-width:961px){
+  .form-partners{grid-template-columns:300px repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}
+  .form-partners .f-logo{grid-column:1;grid-row:1/span 5}
+  .form-partners .ip-prev{height:270px}
+  .form-partners .f-name,.form-partners .f-address{grid-column:2/-1}
+  .form-partners .f-map_url{grid-column:2}
+  .form-partners .f-region,.form-partners .f-order{grid-column:2}
+  .form-partners .f-is_active{align-self:end;min-height:40px;padding-block:0}
+}
 @media (max-width:700px){.sb-hint{display:none}.savebar{bottom:6px;padding:10px}}
 </style>{% endblock %}
 {% block content %}
@@ -97,10 +108,10 @@
   {% for fs in fieldsets %}
   <div class="card fs">
     {% if fs.title %}<h2><span class="tile tint">{% icon fs.icon 17 %}</span>{{ fs.title }}</h2>{% endif %}
-    <div class="pad"><div class="form">
+    <div class="pad"><div class="form form-{{ cfg.key }}">
       {% for f in fs.fields %}
         {% with w=f.field.widget.input_type %}
-        <div class="fld {% if w == 'checkbox' %}chk{% endif %} {% if f.field.widget.attrs.rows or f.name == 'content' or f.name == 'map_url' or f.name == 'contact_url' %}full{% endif %}">
+        <div class="fld f-{{ f.name }} {% if w == 'checkbox' %}chk{% endif %} {% if f.field.widget.attrs.rows or f.name == 'content' or f.name == 'map_url' or f.name == 'contact_url' %}full{% endif %}">
           {% if w == 'checkbox' %}{{ f }}<label for="{{ f.id_for_label }}">{{ f.label }}</label>
           {% else %}
             <label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="req">*</span>{% endif %}</label>

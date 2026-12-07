@@ -118,7 +118,8 @@ class ArticleForm(forms.ModelForm):
 class PartnerForm(forms.ModelForm):
     class Meta:
         model = Partner
-        fields = ['region', 'city', 'name', 'logo', 'address', 'map_url', 'link_url', 'is_active', 'order']
+        # thứ tự này khớp với bố cục .form-partners trong dm_admin/form.html (logo bên trái, thông tin bên phải)
+        fields = ['logo', 'name', 'region', 'city', 'address', 'map_url', 'link_url', 'order', 'is_active']
         widgets = {'logo': IP()}
 
 
