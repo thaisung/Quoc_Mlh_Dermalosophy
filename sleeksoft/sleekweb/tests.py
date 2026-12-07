@@ -134,9 +134,15 @@ class WebsiteTests(Base):
         self.assertIn('<title>Tiêu đề SEO thử</title>', html)
 
     def test_partners_page(self):
-        Partner.objects.create(region='bac', city='Hà Nội', name='Clinic ABC', address='1 Tràng Tiền', phone='024 1')
+        Partner.objects.create(region='bac', city='Hà Nội', name='Clinic ABC', address='1 Tràng Tiền', phone='024 999')
         html = self.assert_page_ok(reverse('dm_doi_tac'))
         self.assertIn('Clinic ABC', html)
+        self.assertNotIn('024 999', html)                # không hiện số điện thoại đối tác
+        self.assertIn('data-l="C"', html)               # chưa có logo -> chữ cái đầu
+        self.assertIn('href="https://www.google.com/maps/search/?api=1', html)   # chưa có link -> tìm trên bản đồ
+        Partner.objects.update(logo='partner/abc.webp', link_url='https://abc.vn/')
+        self.assertContains(self.c.get(reverse('dm_doi_tac')), 'class="pt-more" href="https://abc.vn/"')
+        self.assertIn('partner/abc.webp', self.c.get(reverse('dm_doi_tac')).content.decode())
         self.assertIn('đang được cập nhật', html)        # miền Nam chưa có đối tác
 
     def test_contact_cta_link(self):
@@ -237,6 +243,11 @@ class AdminTests(Base):
         p.refresh_from_db()
         self.assertEqual(p.name, 'Clinic Đông 2')
         self.assertFalse(p.is_active)
+        self.a.post(f'/admin/partners/{p.pk}/', {'region': 'nam', 'city': 'TP.HCM', 'name': 'Clinic Đông 2', 'order': 1,
+                                                 'logo': SimpleUploadedFile('logo.png', png_bytes((400, 400)), 'image/png')})
+        p.refresh_from_db()
+        self.assertTrue(p.logo.name.startswith('partner/'))
+        self.assertContains(self.a.get('/admin/partners/'), p.logo.url)
         self.a.post(f'/admin/partners/{p.pk}/delete')
         self.assertFalse(Partner.objects.filter(pk=p.pk).exists())
         n = Faq.objects.count()

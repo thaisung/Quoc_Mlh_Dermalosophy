@@ -118,7 +118,8 @@ class ArticleForm(forms.ModelForm):
 class PartnerForm(forms.ModelForm):
     class Meta:
         model = Partner
-        fields = ['region', 'city', 'name', 'address', 'phone', 'map_url', 'is_active', 'order']
+        fields = ['region', 'city', 'name', 'logo', 'address', 'map_url', 'link_url', 'is_active', 'order']
+        widgets = {'logo': IP()}
 
 
 class FaqForm(forms.ModelForm):

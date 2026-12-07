@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import NoReverseMatch, reverse
@@ -260,9 +262,13 @@ class Partner(models.Model):
     region = models.CharField('Khu vực', max_length=10, choices=REGIONS)
     city = models.CharField('Tỉnh / Thành phố', max_length=100)
     name = models.CharField('Tên clinic', max_length=255)
+    logo = models.ImageField('Ảnh đại diện (logo)', upload_to='partner', blank=True,
+                             help_text='Nên dùng ảnh vuông. Để trống sẽ hiện chữ cái đầu của tên clinic.')
     address = models.CharField('Địa chỉ', max_length=500, blank=True)
-    phone = models.CharField('Số điện thoại', max_length=50, blank=True)
+    phone = models.CharField('Số điện thoại', max_length=50, blank=True)   # không còn hiển thị, giữ lại dữ liệu cũ
     map_url = models.URLField('Link bản đồ', max_length=1000, blank=True)
+    link_url = models.URLField('Link nút "Xem thêm"', max_length=1000, blank=True,
+                               help_text='Website hoặc Facebook của clinic. Để trống sẽ mở bản đồ.')
     is_active = models.BooleanField('Hiển thị', default=True)
     order = models.PositiveIntegerField('Thứ tự', default=0)
     created_at = models.DateTimeField('Ngày tạo', auto_now_add=True)
@@ -274,6 +280,12 @@ class Partner(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def more_url(self):
+        """Đích của nút Xem thêm: link riêng -> link bản đồ -> tìm trên Google Maps."""
+        return self.link_url or self.map_url or 'https://www.google.com/maps/search/?' + urlencode(
+            {'api': 1, 'query': ', '.join(filter(None, [self.name, self.address, self.city]))})
 
 
 class Faq(models.Model):
