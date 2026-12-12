@@ -21,7 +21,7 @@ from django.urls import reverse
 from PIL import Image
 
 from .images import optimize
-from .models import (Article, ContactMessage, Faq, Partner, Product, ProductFaq, ProductImage, SeoPage,
+from .models import (Article, ContactMessage, Faq, Partner, Product, ProductFaq, ProductImage, Redirect, SeoPage,
                      SiteSetting, Subscriber, vn_slugify)
 
 TMP_MEDIA = tempfile.mkdtemp(prefix='dm-test-media-')
@@ -195,7 +195,7 @@ class FormApiTests(Base):
 
 
 class AdminTests(Base):
-    SECTIONS = ['site', 'seo', 'products', 'articles', 'partners', 'faqs', 'contacts', 'subscribers']
+    SECTIONS = ['site', 'seo', 'redirects', 'products', 'articles', 'partners', 'faqs', 'contacts', 'subscribers']
 
     def test_login_required_and_login(self):
         anon = self.client_class()
@@ -531,3 +531,46 @@ class LoginMessageTests(Base):
              self.assertLogs('sleekweb.views.admin.dm_admin', 'ERROR'):
             self.assertIn('Mật khẩu không đúng.', self.post('admin_test', 'sai').content.decode())
             self.assertEqual(self.post('admin_test', 'MatKhau#2026').status_code, 302)
+
+
+@override_settings(MEDIA_ROOT=TMP_MEDIA)
+class RedirectTests(Base):
+    def test_manual_redirect_keeps_query_and_counts(self):
+        Redirect.objects.create(old_path='https://dermalosophy.com.vn/knowledge/bai-cu/', new_path='/about')
+        r = self.c.get('/knowledge/bai-cu?utm=fb')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], '/about?utm=fb')
+        self.assertEqual(Redirect.objects.get().hits, 1)
+
+    def test_redirect_never_hides_existing_page(self):
+        a = Article.objects.first()
+        Redirect.objects.create(old_path=a.get_absolute_url(), new_path='/about')
+        self.assertEqual(self.c.get(a.get_absolute_url()).status_code, 200)
+
+    def test_slug_change_creates_redirect_and_flattens_chain(self):
+        a = Article.objects.first()
+        url1 = a.get_absolute_url()
+        a.slug = 'ten-moi-1'; a.save()
+        a.slug = 'ten-moi-2'; a.save()
+        for old in (url1, '/knowledge/ten-moi-1'):
+            r = self.c.get(old)
+            self.assertEqual((r.status_code, r['Location']), (301, '/knowledge/ten-moi-2'))
+        a.slug = url1.rsplit('/', 1)[1]; a.save()        # đổi về tên cũ: link cũ là trang thật, không chuyển hướng
+        self.assertEqual(self.c.get(url1).status_code, 200)
+        self.assertFalse(Redirect.objects.filter(old_path=url1).exists())
+
+    def test_delete_redirects_to_listing(self):
+        p = Product.objects.first()
+        url = p.get_absolute_url()
+        p.delete()
+        r = self.c.get(url)
+        self.assertEqual((r.status_code, r['Location']), (301, '/products'))
+
+    def test_admin_crud(self):
+        r = self.a.post('/admin/redirects/add', {'old_path': '/knowledge/a/', 'new_path': '/knowledge/a', 'note': ''})
+        self.assertContains(r, 'phải khác')
+        r = self.a.post('/admin/redirects/add', {'old_path': '/knowledge/a/', 'new_path': '/about', 'note': 'x'})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Redirect.objects.get().old_path, '/knowledge/a')
+        self.assertContains(self.a.get('/admin/redirects/'), '/knowledge/a')
+

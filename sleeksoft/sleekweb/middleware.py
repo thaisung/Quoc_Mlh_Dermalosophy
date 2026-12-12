@@ -36,6 +36,20 @@ REDIRECT_MAP = {
 REDIRECT_MAP_410 = []
     
 
+def _db_redirect(request):
+    try:
+        from django.db.models import F
+        from .models import Redirect, clean_path
+        r = Redirect.objects.filter(old_path=clean_path(request.path)).first()
+        if not r or r.new_path == clean_path(request.path):
+            return None
+        Redirect.objects.filter(pk=r.pk).update(hits=F('hits') + 1)
+        qs = request.META.get('QUERY_STRING', '')
+        return r.new_path + ('?' + qs if qs and '?' not in r.new_path else '')
+    except Exception:   # lỗi CSDL không được làm hỏng trang 404
+        return None
+
+
 class Redirect404ToHomeMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -49,6 +63,11 @@ class Redirect404ToHomeMiddleware:
             # 1. Kiểm tra mapping cố định trước
             if path in REDIRECT_MAP:
                 return HttpResponsePermanentRedirect(REDIRECT_MAP[path])
+
+            # 2. Chuyển hướng 301 quản lý trong admin (link bài viết / sản phẩm cũ)
+            target = _db_redirect(request)
+            if target:
+                return HttpResponsePermanentRedirect(target)
 
 
             if path in REDIRECT_MAP_410:

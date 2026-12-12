@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
 
 from .widgets import ImagePickerWidget
-from .models import (Article, ContactMessage, Faq, Partner, Product, ProductFaq, ProductImage, SeoPage,
+from .models import (Article, ContactMessage, Faq, Partner, Product, ProductFaq, ProductImage, Redirect, SeoPage,
                      SiteSetting, User)
 
 
@@ -121,6 +121,12 @@ class PartnerForm(forms.ModelForm):
         # thứ tự này khớp với bố cục .form-partners trong dm_admin/form.html (logo bên trái, thông tin bên phải)
         fields = ['logo', 'name', 'region', 'city', 'address', 'map_url', 'link_url', 'order', 'is_active']
         widgets = {'logo': IP()}
+
+
+class RedirectForm(forms.ModelForm):
+    class Meta:
+        model = Redirect
+        fields = ['old_path', 'new_path', 'note']
 
 
 class FaqForm(forms.ModelForm):

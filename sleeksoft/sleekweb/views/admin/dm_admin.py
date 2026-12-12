@@ -17,9 +17,9 @@ from django.views.decorators.http import require_POST
 
 from ...images import human
 from ...forms import (AccountForm, AccountPasswordForm, ArticleForm, ContactMessageForm, FaqForm,
-                      PartnerForm, ProductFaqFormSet, ProductForm, ProductImageFormSet, SeoPageForm,
+                      PartnerForm, RedirectForm, ProductFaqFormSet, ProductForm, ProductImageFormSet, SeoPageForm,
                       SiteSettingForm)
-from ...models import Article, ContactMessage, Faq, Partner, Product, SeoPage, SiteSetting, Subscriber
+from ...models import Article, ContactMessage, Faq, Partner, Product, Redirect, SeoPage, SiteSetting, Subscriber
 
 TPL = 'sleekweb/dm_admin/'
 REMEMBER_SECONDS = 30 * 24 * 3600  # "Ghi nhớ đăng nhập" giữ phiên 30 ngày
@@ -54,6 +54,12 @@ SECTIONS = {
                      search=['name', 'city', 'address'],
                      filters=('region', Partner.REGIONS),
                      hint='Danh sách clinic phân phối, hiển thị ở trang Danh sách đối tác.'),
+    'redirects': dict(title='Chuyển hướng 301', model=Redirect, form=RedirectForm,
+                      columns=[('Đường dẫn cũ', 'old_path'), ('Chuyển đến', 'new_path'), ('Ghi chú', 'note'),
+                               ('Lượt chuyển', 'hits'), ('Ngày tạo', 'created_at')],
+                      search=['old_path', 'new_path', 'note'],
+                      hint='Giữ thứ hạng Google cho link cũ: ai mở link cũ sẽ được chuyển sang trang mới. '
+                           'Tự tạo khi đổi đường dẫn hoặc xoá bài viết / sản phẩm; chỉ áp dụng khi link cũ không còn trang nào.'),
     'faqs': dict(title='Câu hỏi thường gặp', model=Faq, form=FaqForm,
                  columns=[('Câu hỏi', 'question'), ('Hiển thị', 'is_active'), ('Thứ tự', 'order')],
                  search=['question', 'answer'],
@@ -69,13 +75,14 @@ SECTIONS = {
                         search=['email'], export=True,
                         hint='Email đăng ký nhận bản tin ở footer.'),
 }
-MENU = ['site', 'seo', 'products', 'articles', 'partners', 'faqs', 'contacts', 'subscribers']
+MENU = ['site', 'seo', 'redirects', 'products', 'articles', 'partners', 'faqs', 'contacts', 'subscribers']
 
 # Màu nhận diện riêng cho từng mục (dùng ở menu, tiêu đề, nút, thẻ thống kê). Icon cùng tên khoá (xem templatetags/dm_icons.py)
 COLORS = {
     'dashboard': '#334155',
     'site': '#4f46e5',
     'seo': '#0d9488',
+    'redirects': '#0891b2',
     'products': '#d97706',
     'articles': '#7c3aed',
     'partners': '#059669',

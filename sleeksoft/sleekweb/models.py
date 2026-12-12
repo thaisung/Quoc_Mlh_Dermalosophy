@@ -336,11 +336,103 @@ class Subscriber(models.Model):
         return self.email
 
 
-# ---------------------------------------------------------------- tự động tối ưu ảnh tải lên
-from django.db.models.signals import pre_save  # noqa: E402
+def clean_path(value):
+    """'https://dermalosophy.com.vn/knowledge/abc/?x=1' -> '/knowledge/abc' (chỉ giữ đường dẫn, bỏ / cuối)."""
+    from urllib.parse import urlsplit
+    v = (value or '').strip()
+    if '://' in v or v.startswith('//'):
+        v = urlsplit(v).path
+    v = v.split('?')[0].split('#')[0].strip()
+    if not v.startswith('/'):
+        v = '/' + v
+    return v.rstrip('/') or '/'
+
+
+class Redirect(models.Model):
+    """Chuyển hướng 301: link cũ (bài viết / sản phẩm đã đổi đường dẫn hoặc đã xoá) -> trang thay thế.
+    Chỉ áp dụng khi link cũ không còn trang nào (404), nên không bao giờ che mất trang đang có."""
+    old_path = models.CharField('Đường dẫn cũ', max_length=500, unique=True,
+                                help_text='Phần sau tên miền, VD: /knowledge/ten-bai-cu')
+    new_path = models.CharField('Chuyển đến', max_length=1000,
+                                help_text='Đường dẫn trong website (VD: /knowledge/bai-moi) hoặc link đầy đủ https://...')
+    note = models.CharField('Ghi chú', max_length=255, blank=True)
+    hits = models.PositiveIntegerField('Lượt chuyển', default=0)
+    created_at = models.DateTimeField('Ngày tạo', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Chuyển hướng 301'
+        verbose_name_plural = 'Chuyển hướng 301'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.old_path} → {self.new_path}'
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        self.old_path = clean_path(self.old_path)
+        if self.old_path == '/':
+            raise ValidationError({'old_path': 'Không thể chuyển hướng trang chủ.'})
+        if self.old_path.startswith(('/admin', '/static', '/upload', '/media')):
+            raise ValidationError({'old_path': 'Không chuyển hướng được đường dẫn hệ thống.'})
+        nv = (self.new_path or '').strip()
+        if not nv.startswith(('http://', 'https://')):
+            nv = clean_path(nv)
+            if nv == self.old_path:
+                raise ValidationError({'new_path': 'Đường dẫn mới phải khác đường dẫn cũ.'})
+        self.new_path = nv
+
+    def save(self, *args, **kwargs):
+        self.old_path = clean_path(self.old_path)
+        if not self.new_path.startswith(('http://', 'https://')):
+            self.new_path = clean_path(self.new_path)
+        super().save(*args, **kwargs)
+
+
+def add_redirect(old, new, note=''):
+    """Tạo / cập nhật chuyển hướng old -> new, và nối thẳng các chuyển hướng cũ đang trỏ về old (tránh chuyển nhiều lần)."""
+    old, new = clean_path(old), clean_path(new)
+    if old == new:
+        return
+    Redirect.objects.filter(new_path=old).exclude(old_path=new).update(new_path=new)
+    Redirect.objects.filter(old_path=new).delete()          # trang mới đang tồn tại ở đây -> bỏ chuyển hướng cũ (nếu có)
+    Redirect.objects.update_or_create(old_path=old, defaults={'new_path': new, 'note': note})
+
+
+# ---------------------------------------------------------------- tự động tạo chuyển hướng khi đổi đường dẫn / xoá
+from django.db.models.signals import post_delete, post_save, pre_save  # noqa: E402
 from django.dispatch import receiver  # noqa: E402
 
+_LISTING = {'Article': 'dm_kien_thuc', 'Product': 'dm_san_pham'}
 
+
+@receiver(pre_save, sender=Article)
+@receiver(pre_save, sender=Product)
+def _remember_old_url(sender, instance, **kwargs):
+    instance._dm_old_url = None
+    if instance.pk:
+        old = sender.objects.filter(pk=instance.pk).values_list('slug', flat=True).first()
+        if old and old != instance.slug:
+            instance._dm_old_url = sender(slug=old).get_absolute_url()
+
+
+@receiver(post_save, sender=Article)
+@receiver(post_save, sender=Product)
+def _redirect_changed_slug(sender, instance, **kwargs):
+    new = instance.get_absolute_url()
+    if getattr(instance, '_dm_old_url', None):
+        add_redirect(instance._dm_old_url, new, note=f'Tự tạo khi đổi đường dẫn "{instance}"')
+    else:
+        Redirect.objects.filter(old_path=clean_path(new)).delete()   # trang có lại ở link này
+
+
+@receiver(post_delete, sender=Article)
+@receiver(post_delete, sender=Product)
+def _redirect_deleted(sender, instance, **kwargs):
+    add_redirect(instance.get_absolute_url(), reverse(_LISTING[sender.__name__]),
+                 note=f'Tự tạo khi xoá "{instance}" (có thể sửa lại trang thay thế phù hợp hơn)')
+
+
+# ---------------------------------------------------------------- tự động tối ưu ảnh tải lên
 @receiver(pre_save)
 def _optimize_uploaded_images(sender, instance, **kwargs):
     """Mọi ảnh vừa tải lên trong app được chuyển sang WebP + thu nhỏ nếu quá khổ trước khi lưu."""
