@@ -23,7 +23,7 @@
       {% for c in r.cells %}
         {% if c.type == 'img' %}<td class="td-img">{% if c.value %}<a class="thumb-wrap" href="{{ c.value }}" target="_blank" rel="noopener" title="Bấm để mở ảnh gốc"><img class="thumb" src="{{ c.value }}" alt="" loading="lazy"><span class="thumb-zoom"><img src="{{ c.value }}" alt="" loading="lazy"></span></a>{% else %}<span class="thumb empty">{% icon "image" 22 %}</span>{% endif %}</td>
         {% elif c.type == 'bool' %}<td>{% if c.value %}<span class="pill yes">{% icon "check" 13 2.4 %}Có</span>{% else %}<span class="pill no">{% icon "x" 13 2.2 %}Không</span>{% endif %}</td>
-        {% else %}<td class="t" title="{{ c.value }}">{% if forloop.first and cfg.edit %}<a class="name" href="{% url 'adm_edit' cfg.key r.obj.pk %}">{{ c.value|default:"—" }}</a>{% else %}{{ c.value|default:"—" }}{% endif %}</td>{% endif %}
+        {% else %}<td class="t" title="{{ c.value }}"><span class="cl">{% if forloop.first and cfg.edit %}<a class="name" href="{% url 'adm_edit' cfg.key r.obj.pk %}">{{ c.value|default:"—" }}</a>{% else %}{{ c.value|default:"—" }}{% endif %}</span></td>{% endif %}
       {% endfor %}
       <td><div class="acts">
         {% if cfg.view_on_site %}<a class="btn sm view" href="{{ r.obj.get_absolute_url }}" target="_blank" rel="noopener" title="Xem trên website">{% icon "eye" 15 %} Xem</a>{% endif %}
